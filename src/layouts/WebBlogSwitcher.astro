@@ -1,0 +1,68 @@
+---
+import WebList from "../components/WebList.astro";
+import BlogList from "../components/BlogList.astro";
+---
+
+<div class="mt-4">
+    <div id="content-tabs" role="tablist" aria-label="内容分类" class="mb-5 flex items-center justify-center gap-2 sm:mb-6 sm:gap-6">
+        <button type="button" id="tab-web" role="tab" aria-selected="true" aria-controls="content-web" tabindex="0" class="content-tab flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-lg active:scale-95 sm:px-6 sm:text-xl">
+            <i class="fas fa-globe" aria-hidden="true"></i> 常用网站
+        </button>
+        <button type="button" id="tab-blog" role="tab" aria-selected="false" aria-controls="content-blog" tabindex="-1" class="content-tab flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-lg active:scale-95 sm:px-6 sm:text-xl">
+            <i class="fas fa-book" aria-hidden="true"></i> 博客文章
+        </button>
+    </div>
+
+    <div id="content-web" role="tabpanel" aria-labelledby="tab-web" tabindex="0" class="transition-opacity duration-500">
+        <WebList />
+    </div>
+    <div id="content-blog" role="tabpanel" aria-labelledby="tab-blog" tabindex="0" class="hidden transition-opacity duration-500">
+        <BlogList />
+    </div>
+</div>
+
+<script>
+    const tabWeb = document.querySelector<HTMLButtonElement>("#tab-web");
+    const tabBlog = document.querySelector<HTMLButtonElement>("#tab-blog");
+    const contentWeb = document.querySelector<HTMLElement>("#content-web");
+    const contentBlog = document.querySelector<HTMLElement>("#content-blog");
+
+    if (tabWeb && tabBlog && contentWeb && contentBlog) {
+        function switchTo(tab: "web" | "blog", updateUrl = true) {
+            const showBlog = tab === "blog";
+            contentBlog.classList.toggle("hidden", !showBlog);
+            contentWeb.classList.toggle("hidden", showBlog);
+            tabBlog.setAttribute("aria-selected", String(showBlog));
+            tabWeb.setAttribute("aria-selected", String(!showBlog));
+            tabBlog.tabIndex = showBlog ? 0 : -1;
+            tabWeb.tabIndex = showBlog ? -1 : 0;
+
+            for (const [button, selected] of [[tabWeb, !showBlog], [tabBlog, showBlog]] as const) {
+                button.classList.toggle("bg-white/20", selected);
+                button.classList.toggle("text-white", selected);
+                button.classList.toggle("bg-white/10", !selected);
+                button.classList.toggle("text-zinc-300", !selected);
+            }
+
+            if (updateUrl) history.replaceState(null, "", showBlog ? "#content-blog" : "#content-web");
+        }
+
+        tabWeb.addEventListener("click", () => switchTo("web"));
+        tabBlog.addEventListener("click", () => switchTo("blog"));
+        document.querySelector("#content-tabs")?.addEventListener("keydown", (event) => {
+            if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+            event.preventDefault();
+            const nextTab = event.key === "Home"
+                ? tabWeb
+                : event.key === "End"
+                    ? tabBlog
+                    : event.target === tabWeb ? tabBlog : tabWeb;
+            switchTo(nextTab === tabBlog ? "blog" : "web");
+            nextTab.focus();
+        });
+
+        const syncFromHash = () => switchTo(location.hash === "#content-blog" ? "blog" : "web", false);
+        window.addEventListener("hashchange", syncFromHash);
+        syncFromHash();
+    }
+</script>

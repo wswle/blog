@@ -1,0 +1,136 @@
+---
+const sites = [
+    { name: "GitHub", url: "https://github.com/", category: "开发", description: "托管代码、协作开发与发现开源项目。", mark: "GH", tone: "from-zinc-700 to-zinc-950" },
+    { name: "MDN Web Docs", url: "https://developer.mozilla.org/zh-CN/", category: "开发", description: "查询 HTML、CSS、JavaScript 和 Web API 文档。", mark: "MDN", tone: "from-indigo-600 to-violet-800" },
+    { name: "Astro 文档", url: "https://docs.astro.build/zh-cn/", category: "开发", description: "Astro 官方中文文档与使用指南。", mark: "A", tone: "from-fuchsia-500 to-violet-700" },
+    { name: "Tailwind CSS", url: "https://tailwindcss.com/docs", category: "开发", description: "实用优先的 CSS 框架文档与样式查询。", mark: "TW", tone: "from-cyan-500 to-blue-700" },
+    { name: "Figma", url: "https://www.figma.com/", category: "设计", description: "在线界面设计、原型制作和团队协作。", mark: "F", tone: "from-violet-500 to-pink-600" },
+    { name: "Unsplash", url: "https://unsplash.com/", category: "设计", description: "浏览可用于设计灵感的摄影图片。", mark: "U", tone: "from-stone-600 to-zinc-900" },
+    { name: "Google Fonts", url: "https://fonts.google.com/", category: "设计", description: "查找网页字体并预览字体组合。", mark: "GF", tone: "from-blue-500 to-emerald-600" },
+    { name: "Coolors", url: "https://coolors.co/", category: "设计", description: "生成、整理和检查配色方案。", mark: "C", tone: "from-orange-500 to-pink-600" },
+    { name: "ChatGPT", url: "https://chatgpt.com/", category: "AI", description: "用于写作、学习、头脑风暴与日常问答。", mark: "AI", tone: "from-emerald-600 to-teal-800" },
+    { name: "Hugging Face", url: "https://huggingface.co/", category: "AI", description: "探索机器学习模型、数据集和演示应用。", mark: "HF", tone: "from-amber-400 to-orange-600" },
+    { name: "Replicate", url: "https://replicate.com/", category: "AI", description: "浏览和试用开源机器学习模型。", mark: "R", tone: "from-orange-500 to-rose-700" },
+    { name: "DeepL 翻译", url: "https://www.deepl.com/translator", category: "效率", description: "翻译文本并辅助理解外文资料。", mark: "D", tone: "from-blue-700 to-indigo-950" },
+    { name: "Notion", url: "https://www.notion.so/", category: "效率", description: "整理笔记、任务和项目资料。", mark: "N", tone: "from-neutral-600 to-neutral-950" },
+    { name: "在线 JSON 工具", url: "https://jsonformatter.org/", category: "效率", description: "格式化、校验和阅读 JSON 数据。", mark: "{}", tone: "from-sky-600 to-indigo-800" },
+    { name: "freeCodeCamp", url: "https://www.freecodecamp.org/learn/", category: "学习", description: "通过互动课程练习编程与网页开发。", mark: "FCC", tone: "from-emerald-700 to-green-950" },
+    { name: "Can I use", url: "https://caniuse.com/", category: "学习", description: "查询浏览器对 Web 特性的兼容情况。", mark: "Can I", tone: "from-lime-600 to-green-800" },
+];
+
+const categories = ["全部", ...new Set(sites.map((site) => site.category))];
+---
+
+<section id="web-collection" class="mt-4 scroll-mt-6 pb-6" aria-labelledby="web-collection-title">
+    <div class="mb-4 flex flex-col gap-4 rounded-2xl border border-white/10 bg-zinc-950/75 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div>
+            <h3 id="web-collection-title" class="text-lg font-bold text-white sm:text-xl">常用网站收纳</h3>
+            <p class="mt-1 text-sm text-zinc-400">按类别浏览，或搜索名称和用途。</p>
+        </div>
+        <label class="relative block w-full sm:max-w-xs">
+            <span class="sr-only">搜索常用网站</span>
+            <i class="fas fa-search pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-zinc-500" aria-hidden="true"></i>
+            <input id="site-search" type="search" placeholder="搜索网站…" autocomplete="off" class="min-h-11 w-full rounded-xl border border-white/10 bg-black/35 py-2 pl-9 pr-3 text-sm text-white placeholder:text-zinc-500 focus:border-pink-300/60 focus:outline-none focus:ring-2 focus:ring-pink-300/20" />
+        </label>
+    </div>
+
+    <div class="mb-4 flex flex-wrap gap-2" role="group" aria-label="按类别筛选网站">
+        {categories.map((category, index) => (
+            <button
+                type="button"
+                data-site-filter={category}
+                aria-pressed={index === 0 ? "true" : "false"}
+                class:list={[
+                    "min-h-10 rounded-full border px-4 py-2 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-300",
+                    index === 0
+                        ? "border-white/25 bg-white/15 text-white"
+                        : "border-white/10 bg-zinc-950/60 text-zinc-300 hover:border-white/25 hover:bg-white/10 hover:text-white",
+                ]}
+            >
+                {category}
+                {index === 0 && <span class="ml-1 text-xs text-zinc-400">{sites.length}</span>}
+            </button>
+        ))}
+    </div>
+
+    <p id="site-result-count" class="mb-3 px-1 text-xs text-zinc-400" aria-live="polite">{sites.length} 个网站</p>
+
+    <div id="site-list" class="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+        {sites.map((site) => (
+            <a
+                href={site.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-site-card
+                data-category={site.category}
+                data-search={`${site.name} ${site.description} ${site.category}`.toLocaleLowerCase()}
+                class="group flex min-w-0 items-start gap-4 rounded-2xl border border-white/10 bg-zinc-950/80 p-4 transition hover:-translate-y-0.5 hover:border-pink-300/35 hover:bg-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-300 sm:p-5"
+            >
+                <span class={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${site.tone} text-sm font-bold tracking-wide text-white shadow-lg`} aria-hidden="true">
+                    {site.mark}
+                </span>
+                <span class="min-w-0 flex-1">
+                    <span class="flex items-center gap-2">
+                        <span class="truncate font-semibold text-white group-hover:text-pink-200">{site.name}</span>
+                        <i class="fas fa-arrow-up-right-from-square shrink-0 text-[10px] text-zinc-500" aria-hidden="true"></i>
+                    </span>
+                    <span class="mt-1 block text-sm leading-5 text-zinc-400">{site.description}</span>
+                    <span class="mt-3 inline-flex rounded-full bg-white/10 px-2.5 py-1 text-xs text-zinc-300">{site.category}</span>
+                </span>
+            </a>
+        ))}
+    </div>
+
+    <p id="site-empty-state" class="hidden rounded-xl border border-dashed border-white/20 bg-zinc-950/75 p-6 text-center text-sm text-zinc-300" role="status">
+        没有找到匹配的网站，试试其他关键词或类别。
+    </p>
+</section>
+
+<script>
+    const filterButtons = Array.from(
+        document.querySelectorAll<HTMLButtonElement>("[data-site-filter]"),
+    );
+    const siteCards = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-site-card]"),
+    );
+    const searchInput = document.querySelector<HTMLInputElement>("#site-search");
+    const resultCount = document.querySelector<HTMLElement>("#site-result-count");
+    const emptyState = document.querySelector<HTMLElement>("#site-empty-state");
+
+    function updateSites() {
+        const selectedCategory =
+            filterButtons.find((button) => button.getAttribute("aria-pressed") === "true")
+                ?.dataset.siteFilter ?? "全部";
+        const query = searchInput?.value.trim().toLocaleLowerCase() ?? "";
+        let visibleCount = 0;
+
+        for (const card of siteCards) {
+            const categoryMatches = selectedCategory === "全部" || card.dataset.category === selectedCategory;
+            const searchMatches = (card.dataset.search ?? "").includes(query);
+            const isVisible = categoryMatches && searchMatches;
+            card.classList.toggle("hidden", !isVisible);
+            if (isVisible) visibleCount += 1;
+        }
+
+        if (resultCount) resultCount.textContent = `${visibleCount} 个网站`;
+        if (emptyState) emptyState.classList.toggle("hidden", visibleCount > 0);
+    }
+
+    for (const button of filterButtons) {
+        button.addEventListener("click", () => {
+            for (const candidate of filterButtons) {
+                const selected = candidate === button;
+                candidate.setAttribute("aria-pressed", String(selected));
+                candidate.classList.toggle("border-white/25", selected);
+                candidate.classList.toggle("bg-white/15", selected);
+                candidate.classList.toggle("text-white", selected);
+                candidate.classList.toggle("border-white/10", !selected);
+                candidate.classList.toggle("bg-zinc-950/60", !selected);
+                candidate.classList.toggle("text-zinc-300", !selected);
+            }
+            updateSites();
+        });
+    }
+
+    searchInput?.addEventListener("input", updateSites);
+</script>

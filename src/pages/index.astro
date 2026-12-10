@@ -1,0 +1,115 @@
+---
+// src/pages/index.astro
+import "../styles/global.css";
+// import Layout from '../layouts/Layout.astro';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Iamwle</title>
+        <meta name="theme-color" content="#07090d" />
+        <meta name="description" content="Iamwle 的个人空间，欢迎来到我的世界。" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Chewy&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet" />
+    </head>
+    <body
+        class="welcome-page flex min-h-[100svh] flex-col items-center justify-center bg-black text-center font-sans text-white"
+    >
+        <video
+            aria-hidden="true"
+            playsinline
+            autoplay
+            loop
+            muted
+            preload="metadata"
+            class="welcome-video fixed inset-0 -z-20 h-full w-full object-cover"
+        >
+            <source src="/LG5A.mp4" type="video/mp4" />
+            您的浏览器不支持视频标签。
+        </video>
+
+        <div
+            class="welcome-card z-10 flex w-[min(90%,420px)] animate-fade-in flex-col items-center rounded-[28px] border border-white/25 bg-transparent px-8 py-10 sm:px-12 sm:py-12"
+        >
+            <h1
+                class="mb-[15px] animate-fade-in text-title-base font-bold leading-tight tracking-[2px] drop-shadow-title sm:text-title-sm md:text-title-md"
+            >
+                Iamwle
+            </h1>
+            <h2
+                class="mb-8 animate-fade-in text-subtitle-baset font-bold leading-tight drop-shadow-title sm:text-subtitle-sm md:text-subtitle-md"
+            >
+                Welcome to my world.
+            </h2>
+
+            <a
+                href="/homepage/"
+                class="enter-button inline-flex min-h-11 items-center justify-center rounded-lg border border-white/30 bg-transparent px-6 py-2 text-button-base font-medium text-white opacity-0 transition-all duration-300 hover:-translate-y-0.5 hover:border-white/60 hover:bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:px-7 sm:py-2.5 sm:text-button-sm md:px-8 md:py-3 md:text-button-md"
+                aria-label="进入 Iamwle 首页"
+                style="animation: fadeIn 2s ease-out 0.6s forwards"
+            >
+                进入首页
+            </a>
+
+            <div
+                class="mt-[25px] font-light text-white/60 opacity-0 animate-fade-in-delay-2 drop-shadow-text sm:text-[0.9em] md:text-[1em]"
+            >
+                © 2023-2025 by Iamwle
+            </div>
+        </div>
+    </body>
+</html>
+
+<style>
+    .welcome-page::before {
+        position: fixed;
+        z-index: -10;
+        inset: 0;
+        background: linear-gradient(180deg, rgb(3 6 12 / 35%), rgb(3 6 12 / 65%));
+        content: "";
+    }
+
+    .welcome-card {
+        position: relative;
+        isolation: isolate;
+        border-color: rgb(255 255 255 / 32%);
+        background: transparent;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        box-shadow: 0 18px 48px rgb(0 0 0 / 12%);
+        animation-delay: 120ms;
+    }
+
+    .enter-button {
+        border-color: rgb(255 255 255 / 36%);
+        background: transparent;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        box-shadow: none;
+    }
+
+    .enter-button:hover {
+        background: transparent;
+    }
+
+    .welcome-card > * {
+        position: relative;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .welcome-video {
+            display: none;
+        }
+
+        .welcome-card,
+        .welcome-card * {
+            animation: none !important;
+            opacity: 1 !important;
+            transition: none !important;
+        }
+    }
+</style>

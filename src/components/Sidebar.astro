@@ -1,0 +1,47 @@
+---
+const tags = ["网格", "游戏", "学习", "网页", "分享", "资源", "前端", "躺平"];
+const timeline = [
+    { date: "2023.6", label: "敬请期待" },
+    { date: "2024.8", label: "敬请期待" },
+    { date: "2024.10", label: "敬请期待" },
+];
+---
+
+<section class="side-card profile-card" aria-label="个人信息">
+    <div class="profile-row"><i class="fas fa-location-dot" aria-hidden="true"></i><strong>CHINA</strong></div>
+    <div class="profile-row"><i class="fas fa-user" aria-hidden="true"></i><strong>ROOKIE</strong></div>
+</section>
+
+<section class="side-card tags-card" aria-label="兴趣标签">
+    <div class="tag-grid">
+        {tags.map((tag) => <span>{tag}</span>)}
+    </div>
+</section>
+
+<section class="side-card timeline-card" aria-label="时间线">
+    <ol class="timeline-list">
+        {timeline.map((item) => (
+            <li class="timeline-entry">
+                <span class="timeline-node" aria-hidden="true"></span>
+                <span class="timeline-label">{item.label}</span>
+                <strong>{item.date}</strong>
+            </li>
+        ))}
+    </ol>
+</section>
+
+<style>
+    .side-card{flex-shrink:0;overflow:hidden;border:1px solid rgb(255 255 255 / 5%);border-radius:17px;background:#17181e;padding:18px 16px;color:#e5e7eb;box-shadow:0 12px 28px rgb(0 0 0 / 18%)}
+    .profile-card{display:grid;gap:16px;padding:20px 18px}
+    .profile-row{display:flex;align-items:center;gap:14px;min-height:18px}
+    .profile-row i{width:19px;color:#d1d5db;font-size:13px;text-align:center}
+    .profile-row strong{font-size:12px;font-weight:700;letter-spacing:.03em}
+    .tag-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px}
+    .tag-grid span{color:#d1d5db;font-size:10px;text-align:center;white-space:nowrap}
+    .timeline-list{display:grid;gap:0;margin:4px 0 0 8px;padding:0 0 0 18px;border-left:1px solid #41434b;list-style:none}
+    .timeline-entry{position:relative;display:grid;gap:6px;padding:3px 0 23px 4px}
+    .timeline-entry:last-child{padding-bottom:4px}
+    .timeline-node{position:absolute;top:5px;left:-24px;width:12px;height:12px;border:4px solid #17181e;border-radius:50%;background:#a1a1aa;box-shadow:0 0 0 1px #777983}
+    .timeline-label{color:#9ca3af;font-size:10px}
+    .timeline-entry strong{color:#f3f4f6;font-size:12px;font-weight:700}
+</style>
