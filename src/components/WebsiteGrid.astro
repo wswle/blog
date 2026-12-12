@@ -1,24 +1,26 @@
 ---
-// src/components/WebsiteGrid.astro
+import { faBookOpen, faGlobe, faRss, faUserAstronaut } from "@fortawesome/free-solid-svg-icons";
+import { siteConfig } from "../config/site";
+import Icon from "./Icon.astro";
 
 const links = [
-    { title: '常用网站收纳', href: '#web-collection', iconClass: 'fas fa-globe' },
-    { title: '浏览博客文章', href: '#content-blog', iconClass: 'fas fa-book-open' },
-    { title: '关于 Iamwle', href: '/about/', iconClass: 'fas fa-user-astronaut' },
-    { title: 'RSS 订阅', href: '/rss.xml', iconClass: 'fas fa-rss' },
+    { title: "常用网站收纳", href: "#content-web", icon: faGlobe },
+    { title: "浏览博客文章", href: "#content-blog", icon: faBookOpen },
+    { title: `关于 ${siteConfig.author}`, href: "/about/", icon: faUserAstronaut },
+    { title: "RSS 订阅", href: "/rss.xml", icon: faRss },
 ];
 ---
 
-<div>
-    <h3 class="mb-4 flex items-center justify-center gap-2 text-lg font-bold sm:text-xl lg:justify-start">
-        <i class="fas fa-globe text-gray-400"></i> WEBSITE
-    </h3>
+<section aria-labelledby="website-title">
+    <h2 id="website-title" class="mb-4 flex items-center justify-center gap-2 text-lg font-bold drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)] sm:text-xl lg:justify-start">
+        <Icon icon={faGlobe} class="text-gray-300" /> WEBSITE
+    </h2>
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 2xl:grid-cols-4">
-        {links.map((link) => (
-            <a href={link.href} class="group bg-zinc-900 hover:bg-zinc-800 transition p-5 rounded-2xl flex items-center justify-between border border-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-300">
-                <span class="font-bold text-lg group-hover:text-[#ff5dc8] transition">{link.title}</span>
-                <i class={link.iconClass + ` text-3xl text-white/50 transition group-hover:text-white`} aria-hidden="true"></i>
+        {links.map(link => (
+            <a href={link.href} class="group flex items-center justify-between gap-3 rounded-2xl border border-white/5 bg-zinc-900 p-5 transition hover:bg-zinc-800 2xl:px-4">
+                <span class="text-lg font-bold transition group-hover:text-[#ff5dc8]">{link.title}</span>
+                <Icon icon={link.icon} class="text-3xl text-white/50 transition group-hover:text-white 2xl:text-2xl" />
             </a>
         ))}
     </div>
-</div>
+</section>

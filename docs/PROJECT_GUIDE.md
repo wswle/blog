@@ -1,239 +1,153 @@
 # 项目使用与扩展指南
 
-本文按当前代码说明网站结构、配置入口、内容工作流和常见扩展方法。项目采用 Astro 静态输出：页面在构建时生成 HTML，浏览器端只为筛选、标签切换和分享等交互加载少量脚本。没有在线管理后台、运行时数据库或服务端文章上传接口。
+站点采用 Astro 静态构建。文章、导航、字体和背景在构建时准备，访问者的浏览器负责搜索、切换标签、分享、阅读进度等交互。页面可以直接部署到支持静态文件的服务。
 
-## 目录结构
+## 运行环境
 
-```text
-.
-├── site.config.ts                # 站点信息、全局导航、社交链接、分享文案
-├── astro.config.mjs              # Astro 集成与正式站点 URL
-├── tailwind.config.js            # Tailwind 内容扫描、自定义主题和插件
-├── postcss.config.js             # Tailwind 与 Autoprefixer
-├── package.json                  # 依赖、Node/npm 要求和命令
-├── .nvmrc                        # 推荐 Node 版本
-├── docs/                         # 本项目使用和扩展说明
-├── public/                       # 不经打包处理的公开资源
-│   ├── LG5A.mp4                  # 欢迎页背景视频
-│   └── images/                   # 正文布局背景图
-└── src/
-    ├── pages/                    # 按文件路径生成网页和 RSS
-    ├── layouts/                  # 页面外壳与首页内容切换
-    ├── components/               # 页面可复用模块
-    ├── content/                  # 博客文章与文章字段校验
-    └── styles/global.css         # 全站基础样式
+- `.nvmrc` 指定 Node.js 22.16.0。`package.json` 声明 npm 10.9 及以上的 10.x 版本。用 `node -v`、`npm -v` 和 `which node` 确认当前终端使用的版本和位置。
+- 第一次运行或锁文件变化后执行 `npm ci`。构建时需要开发依赖，请保留 `devDependencies`。
+- `npm run dev -- --host 127.0.0.1` 在本机开发，默认端口为 4321。出现连接被拒绝时，先查看终端进程是否仍在运行，端口是否变化。
+- 在可信局域网中调试手机时，可运行 `npm run dev -- --host 0.0.0.0`，从手机访问电脑的局域网地址和对应端口。手机上的 `127.0.0.1` 指向手机自己。
+- `npm run build` 输出 `dist/`。`npm run preview` 提供最近一次构建的本地预览，改完源文件需要重新构建才能更新预览。
+
+## 页面与组件
+
+| 页面或文件 | 作用和扩展方式 |
+| --- | --- |
+| `src/pages/index.astro` | 独立欢迎页，展示 SH 背景和透明卡片。点击按钮或直接按 Enter 进入主页。按钮保留 0.6 秒延迟和 2 秒淡入，鼠标视差仅在支持精确指针且允许动态效果时启用。 |
+| `src/pages/homepage.astro` | 用 `intro`、`sidebar`、`content` 三个插槽组合主页。桌面侧栏与 WEBSITE 在同一网格行，窄屏使用折叠按钮。 |
+| `src/layouts/Layout.astro` | 共用导航、正文、背景、回到顶部和页脚。默认窄版，`contentWidth="wide"` 适合列表页。短页面页脚贴底，长页面跟在正文之后。 |
+| `src/layouts/WebBlogSwitcher.astro` | 在常用网站和博客卡片之间切换，支持左右方向键、Home、End，以及 `#content-web` 和 `#content-blog` 直达链接。兼容原有的 `#web-collection`。 |
+| `src/pages/blog/index.astro` | 博客归档。搜索标题、摘要和标签，支持分享 `/blog/?tag=前端&q=CSS` 这类筛选地址。 |
+| `src/pages/blog/[...slug].astro` | 文章目录、阅读时间、进度、代码复制、分享和相邻文章。复制或系统分享不可用时会提示手动操作。 |
+| `src/pages/about.astro` | 修改个人介绍和关于页面入口。 |
+| `src/pages/404.astro` | 生成 `/404.html`，提供返回首页和博客的入口，禁止索引。托管平台需将不存在的路径交给此页并返回 404 状态。 |
+| `src/pages/rss.xml.js` | 从已发布列表取最新 10 篇，带发布日期、摘要和分类。 |
+
+`src/components/` 中的组件可以分别修改。
+
+| 组件 | 职责 |
+| --- | --- |
+| `PageHead.astro` | 共用标题、描述、站点图标、规范链接、社交分享元数据和 RSS 发现链接。 |
+| `Background.astro` | 按设备比例选择手机、平板或横屏背景，再按显示尺寸选择 WebP 宽度。保留原始 JPG 作为回退。 |
+| `HeaderSection.astro` | 主页标题、欢迎语、社交图标和独立缓存的贡献图。 |
+| `Sidebar.astro` | 个人信息、兴趣和最近文章，时间线从文章集合自动生成。 |
+| `WebsiteGrid.astro` | WEBSITE 快捷入口。修改文件顶部 `links` 数组可增加或调整卡片。 |
+| `WebList.astro` | 分类、搜索、数量和清除筛选。只把最近使用的分类保存到本机 `localStorage`，键名为 `iamwle:website-category`。禁用存储时仍可筛选。 |
+| `BlogList.astro` | 主页博客卡片和归档入口。 |
+| `PostTags.astro` | 复用可点击的标签，跳转到博客筛选结果。 |
+| `Icon.astro` | 将导入的 Font Awesome 图标渲染为 SVG，随 HTML 输出。 |
+| `BackToTop.astro`、`FooterSection.astro` | 滚动后显示回到顶部按钮，页脚共用导航、署名和构建年份。 |
+
+## 配置入口
+
+`src/config/site.ts` 保存 `siteConfig` 和 `navLinks`。修改作者、站点标题、介绍、语言、欢迎语、起始年份、分享文案和导航。标题及介绍是独立文案，更名时一并调整。
+
+`src/config/social.ts` 只显示已配置的账号。在文件顶部导入对应图标，并在 `socialLinks` 数组添加条目。若要添加邮箱入口，可以使用以下写法并将示例地址换成自己的邮箱。
+
+```ts
+import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
+
+// 在 socialLinks 数组内增加一项
+{ name: "邮箱", href: "mailto:me@example.com", icon: faEnvelope },
 ```
 
-### 根目录配置文件
+`src/config/sidebar.ts` 管理 `location`、`role`、`interests` 和 `recentPosts`。将最近文章数量设为 0 可以隐藏时间线。
 
-| 文件 | 作用 |
-| --- | --- |
-| `package.json` / `package-lock.json` | 声明依赖、Node/npm 版本范围和 npm 命令；lock 文件锁定实际依赖版本。 |
-| `.nvmrc` | `nvm use` 读取的推荐 Node 版本。 |
-| `tsconfig.json` | 继承 Astro strict TypeScript 配置，并启用 React JSX 类型设置。 |
-| `astro.config.mjs` | 注册 Astro 集成，并从 `PUBLIC_SITE_URL` 读取站点域名。 |
-| `tailwind.config.js` | 设置扫描范围、自定义字体、字号、阴影、动画和 Typography 插件。 |
-| `postcss.config.js` | 运行 Tailwind CSS 和 Autoprefixer。 |
-| `.gitignore` | 排除依赖目录、构建产物、本地生成文件和 `public/`。 |
+在 `src/config/websites.ts` 的 `sites` 数组中新增一项即可自动创建相应分类。例如可以加入下面这条记录。
 
-## 每个模块的职责
+```ts
+{
+    name: "TypeScript",
+    url: "https://www.typescriptlang.org/",
+    category: "开发",
+    description: "阅读 TypeScript 手册与示例。",
+    mark: "TS",
+    tone: "from-blue-500 to-blue-800",
+},
+```
 
-### 页面 `src/pages/`
+`mark` 使用简短的卡片缩写。`tone` 写出完整 Tailwind 类名，避免构建时遗漏。分类顺序由各分类首次出现的顺序决定，保留“全部”给系统筛选按钮。
 
-| 文件 | 生成页面 | 用途 |
+## 写作与发布
+
+复制 `src/content/blog/example-draft.md` 到同一目录，按内容取名，例如 `my-first-post.md`。它的默认访问地址为 `/blog/my-first-post/`。建议用小写英文和连字符，已发布的文件改名会改变链接。
+
+```md
+---
+title: 第一篇笔记
+description: 记录这次调整页面布局的过程。
+pubDate: 2026-12-12
+tags: [前端, 设计]
+draft: true
+---
+
+## 起因
+
+在这里写正文。
+
+### 手机上的布局
+
+在这里写小节。
+```
+
+### 文章字段
+
+字段由 `src/content/config.ts` 校验。
+
+| 字段 | 是否必填 | 说明 |
 | --- | --- | --- |
-| `index.astro` | `/` | 独立欢迎页；展示背景视频、标题和进入主页按钮。 |
-| `homepage.astro` | `/homepage/` | 个人主页组合入口；把侧边栏、页头、快捷入口和网站/博客切换装进 `Layout`。 |
-| `about.astro` | `/about/` | 关于页面；姓名来自 `site.config.ts`，正文目前在此文件编辑。 |
-| `blog/index.astro` | `/blog/` | 文章归档；读取已发布文章，提供关键词搜索、标签筛选和筛选结果提示。筛选条件写在 `?q=`、`?tag=` 查询参数中。 |
-| `blog/[...slug].astro` | `/blog/<slug>/` | 根据 Markdown 文件生成文章详情页；包含日期、标签、分享和返回归档链接。 |
-| `rss.xml.js` | `/rss.xml` | 生成最近 10 篇已发布文章的 RSS；草稿不会进入 feed。 |
+| `title` | 是 | 文章标题，也用于分享图 |
+| `description` | 是 | 摘要、搜索和社交卡片描述 |
+| `pubDate` | 是 | 发布日期，用于排序，建议使用 YYYY-MM-DD |
+| `updatedDate` | 否 | 文章最后更新日期 |
+| `tags` | 否 | 标签数组，默认包含 life |
+| `heroImage` | 否 | 主页卡片封面和分享图。使用 `/images/cover.webp` 形式的根路径或完整 HTTPS 地址 |
+| `draft` | 否 | 默认为 false，设为 true 可从列表、详情、分享图、RSS 和站点地图排除文章 |
 
-`src/pages` 下的文件名就是 URL 结构。新增 `src/pages/contact.astro` 会生成 `/contact/`。带方括号的 `[...slug].astro` 是 Astro 的动态路由模板，构建时由 `getStaticPaths()` 为每篇非草稿文章生成静态页面。
+写完后将 `draft` 改成 `false`，重新构建和发布。未来日期仅用于排序，不能代替草稿开关。二级、三级标题会生成目录。带围栏的代码块会显示复制按钮。
 
-### 页面外壳与组合布局 `src/layouts/`
+`src/utils/blog.ts` 统一筛选、排序、日期显示、标签链接和阅读时长估算。日期按上海时区显示。相邻导航中“上一篇”指更早发布的文章。
 
-- **`Layout.astro`**：管理 HTML 元信息、全站背景、导航、主内容区域和页脚。页面通过 `content` slot 放正文；需要左侧栏的页面再提供 `sidebar` slot。提供 `title`、`description` 和 `contentWidth` 属性。页面外壳至少占满视口高度，短页面的页脚会落在底部，长页面的页脚排在正文之后。
-- **侧边栏布局规则**：提供 `sidebar` slot 时使用桌面双栏布局；没有侧边栏时切换为居中的单栏布局。`contentWidth` 可用 `narrow`（默认，正文导航最大宽度为 `max-w-3xl`）或 `wide`（`max-w-4xl`）。正文自己的宽度由页面组件控制，应与该属性保持一致。
-- **`WebBlogSwitcher.astro`**：个人主页的“常用网站 / 博客文章”标签栏。它组合 `WebList` 和 `BlogList`，同步 `#content-web` / `#content-blog` 地址片段，并支持方向键及 Home/End 键切换。
+若未设置 `heroImage`，`src/pages/og/[...slug].jpg.ts` 会基于 BG.jpg、文章标题、作者和日期生成 1200 × 630 的 JPG。长标题最多显示三行。分享长标题或含特殊符号的文章时，可以手动指定封面。检查 `dist/og/` 可查看构建结果。
 
-新增普通页面的基本模板：
+## 图片、视频、字体与样式
+
+- 替换 `public/images/SH.jpg` 可更换欢迎页背景。`public/images/BG.jpg` 用于主页、博客、关于和 404。文件名区分大小写，保留原始 JPG 的公开链接。
+- `src/utils/backgrounds.ts` 定义尺寸组合，`src/pages/media/[variant].webp.ts` 使用 Sharp 在构建时输出 `dist/media/`。竖屏 SH 从右侧取景，BG 居中。更换原图时可按主体位置调整取景和最大宽度。缓存期间旧图可能暂时可见。
+- 正文图片可以写成 `![图片说明](/images/example.webp)`。视频可在 Markdown 中使用 `<video controls playsinline preload="none" src="https://example.com/clip.mp4"></video>`，发布前替换示例链接。媒体较大时可直接使用有访问权限的外部存储链接。
+- `.gitignore` 仅放行 `public/images/`、`public/_headers` 和 `public/favicon.svg`。若新增 `public/video/` 并需要随 Git 发布，记得添加 `!/public/video/`。
+- `src/styles/global.css` 定义全局字体、焦点和小屏输入框样式。`tailwind.config.js` 定义字号、阴影、动画和排版。`font-sans` 用于手写风格界面，`font-body` 使用系统字体显示长正文。
+- `scripts/site-assets.mjs` 开发时提供完整中文字体，生产构建从组件、配置和文章元数据提取所需字符，生成 `src/assets/ui.woff2`。该文件无需提交。额外的动态文案来源可加入脚本的文件筛选规则。构建结束时会复制字体和图标许可到 `dist/licenses/` 并排除输出中的 `.DS_Store`。
+- `astro.config.mjs` 注册 MDX、Tailwind、资源处理和站点地图。`postcss.config.js` 管理 CSS 处理，`tsconfig.json` 使用 Astro 的严格类型配置。
+
+## 添加页面
+
+新建 `src/pages/contact.astro` 可以增加 `/contact/`。使用下列模板后，在 `src/config/site.ts` 的 `navLinks` 中添加链接即可同步更新顶部和页脚导航。
 
 ```astro
 ---
 import Layout from "../layouts/Layout.astro";
 ---
-
-<Layout title="联系 | Iamwle" description="联系信息。" contentWidth="narrow">
-  <Fragment slot="content">
-    <section class="mx-auto w-full max-w-3xl rounded-3xl border border-white/10 bg-zinc-950/80 p-6">
-      <h1 class="text-3xl font-bold">联系</h1>
-      <p class="mt-4 text-zinc-300">在这里添加页面内容。</p>
+<Layout title="联系我" description="联系方式">
+    <section slot="content" class="rounded-2xl bg-zinc-950/80 p-6">
+        <h1 class="text-3xl">联系我</h1>
+        <p class="mt-4 font-body">在这里添加联系方式。</p>
     </section>
-  </Fragment>
 </Layout>
 ```
 
-如果新页面需要左侧栏，按 `src/pages/homepage.astro` 的写法提供 `sidebar` slot，并相应调整内容宽度。
+## 部署与自动化
 
-### 可复用组件 `src/components/`
+1. 将仓库连接到静态托管平台，选用 Node.js 22.16.0、npm 10，使用 `npm ci` 安装、`npm run build` 构建，输出目录为 `dist`。现有根路径链接适用于域名根目录，子目录部署需要统一增加路径前缀。
+2. 在平台构建环境中设置 `PUBLIC_SITE_URL`，例如 `https://example.com`，不要带路径。没有设置时会尝试 `CF_PAGES_URL`。两者都缺失时使用本机地址，跳过 sitemap。自定义域名应显式配置，避免把预览分支域名写入正式链接。
+3. 发布前可运行 `PUBLIC_SITE_URL=https://example.com npm run build`，检查 `dist/rss.xml`、`dist/sitemap-index.xml` 和文章分享图地址。将示例域名替换成真实域名。`public/_headers` 提供 Cloudflare Pages 缓存规则，带哈希的 `/_astro/` 资源长缓存，普通媒体和 RSS 使用较短缓存。
+4. `.github/workflows/build.yml` 在推送 main、创建或更新拉取请求及手动触发时安装依赖并构建。可设置仓库变量 `PUBLIC_SITE_URL`。未设置时，仅在检查任务中使用 `https://example.org` 验证站点地图生成。此工作流不会发布。
 
-| 文件 | 用途 | 常见修改 |
-| --- | --- | --- |
-| `HeaderSection.astro` | 主页品牌标题、说明、社交链接和装饰性贡献图 SVG。 | 社交链接在 `site.config.ts` 配置；贡献图是组件内 SVG，不会连接 GitHub API。 |
-| `Sidebar.astro` | 原始侧边栏的个人资料、兴趣标签和时间线。 | 修改文件顶部的 `tags`、`timeline` 数组；外观在文件内 `<style>` 调整。 |
-| `WebsiteGrid.astro` | 主页的四个快捷入口：网站、博客、关于和 RSS。 | 修改文件顶部 `links` 数组中的 `title`、`href`、`iconClass`。 |
-| `WebList.astro` | 常用网站目录、分类、搜索和无结果提示。 | 修改文件顶部 `sites` 数组；分类按钮会从数据自动生成。 |
-| `BlogList.astro` | 主页博客标签页中的文章卡片列表。 | 文章来自内容集合；卡片结构和首页展示样式在此调整。 |
-| `FooterSection.astro` | 全站页脚导航和版权信息。 | 导航读取 `site.config.ts`；版权姓名读取同一配置。 |
+### 贡献图同步
 
-**添加常用网站**：在 `WebList.astro` 的 `sites` 数组增加一项。字段包括名称、网址、分类、简介、卡片缩写和渐变色：
+主页默认展示 `src/assets/contributions.svg` 中保留的装饰动画。访客无需连接 GitHub。系统选择减少动态效果时，贡献图改为静态显示。
 
-```js
-{
-  name: "服务名称",
-  url: "https://example.com/",
-  category: "效率",
-  description: "一句话介绍这个网站。",
-  mark: "EX",
-  tone: "from-sky-500 to-indigo-700",
-}
-```
+可选的 `.github/workflows/contributions.yml` 在手动触发时按仓库所有者的 GitHub 用户名生成贡献图。上传工作流后，从 GitHub 的 Actions 选择 **Sync GitHub contributions**，选定分支并运行。生成任务只有读取权限，更新任务需要仓库允许写入该分支。文件发生变化时，机器人只提交贡献图，随后由现有托管流程重新构建网站。
 
-`category` 是筛选依据；使用新分类名称会自动新增分类按钮。`mark` 适合放 1–4 个字符。`tone` 使用 Tailwind 渐变颜色类。
-
-**添加主页快捷入口**：在 `WebsiteGrid.astro` 的 `links` 数组增加 `{ title, href, iconClass }`。图标类使用 Font Awesome 6 名称；外链如果需要新标签页，应设置 `target="_blank"` 并附加 `rel="noopener noreferrer"`。
-
-### 博客内容 `src/content/`
-
-- **`src/content/config.ts`**：定义 `blog` 集合以及 frontmatter 字段校验规则。
-- **`src/content/blog/*.md`**：一篇文章一个 Markdown 文件。文件名（不含扩展名）作为 URL slug。
-- **`example-draft.md`**：可复制的草稿示例。设置 `draft: true` 后不会生成详情页、列表条目或 RSS 项目。
-
-## 配置站点
-
-### 全局信息与导航
-
-编辑根目录 `site.config.ts`：
-
-- `siteConfig.author`：作者名称，用于页脚、关于页等。
-- `siteConfig.title`：默认页面标题。
-- `siteConfig.description`：默认描述和社交预览摘要。
-- `siteConfig.lang`、`siteConfig.ogLocale`：页面语言及 Open Graph 语言。
-- `siteConfig.shareMessage`：文章分享时附带的默认分享文字。
-- `navLinks`：全局导航数组，每项为 `{ text, href }`。更改这里会同步页头/页脚导航。
-- `socialLinks`：社交入口数组，每项为 `{ name, href, icon }`。链接必须是你自己的有效主页；`icon` 是 Font Awesome 图标类，例如 `fab fa-github`。空数组时保留模板中的装饰图标。
-
-`site.config.ts` 用 TypeScript 接口检查字段形状；新增配置字段时，要同时更新接口和导出对象。文章 RSS 的 feed 标题和简介目前写在 `src/pages/rss.xml.js`，需要自定义时直接编辑该文件。
-
-配置示例：
-
-```ts
-export const navLinks = [
-  { text: "首页", href: "/homepage/" },
-  { text: "博客", href: "/blog/" },
-  { text: "关于", href: "/about/" },
-];
-
-export const socialLinks = [
-  { name: "GitHub", href: "https://github.com/你的账号", icon: "fab fa-github" },
-];
-```
-
-导航链接可使用站内路径（如 `/blog/`）、主页锚点（如 `#content-blog`）或绝对外链。社交链接在新标签页打开。
-
-### 文章字段
-
-`src/content/config.ts` 当前定义字段如下：
-
-| 字段 | 必填 | 规则与用途 |
-| --- | --- | --- |
-| `title` | 是 | 文章标题。 |
-| `description` | 是 | 简介，也用作页面描述和文章摘要。 |
-| `pubDate` | 是 | 发布日期，推荐 `YYYY-MM-DD`。 |
-| `updatedDate` | 否 | 最近更新日期；提供后会显示在详情页。 |
-| `heroImage` | 否 | 图片路径；主页博客卡片会显示它。图片通常放在 `public/`，例如 `/images/cover.webp`。 |
-| `tags` | 否 | 字符串数组；用于文章卡片和归档筛选。未填写时默认为 `life`。 |
-| `draft` | 否 | `true` 隐藏草稿；省略时默认为 `false`。 |
-
-完整文章示例：
-
-````md
----
-title: 我的第一篇文章
-description: 用一两句话介绍文章内容。
-pubDate: 2026-12-06
-updatedDate: 2026-12-07
-heroImage: /images/first-post.webp
-tags:
-  - 随笔
-  - 前端
-draft: true
----
-
-正文使用标准 Markdown。可使用标题、链接、图片、引用、列表和代码围栏。
-
-```js
-console.log("Hello, blog!");
-```
-````
-
-开始发布前，将 `draft` 改为 `false` 或删除这一行。保存 Markdown 后，Astro 开发服务器会更新页面；正式网站需重新构建并部署。
-
-### 背景、图片、视频和图标
-
-- 欢迎页使用 `public/images/SH.jpg`，按原图亮度全屏显示。
-- 首页、博客列表、文章详情和关于页共用 `public/images/BG.jpg`。可在 `src/layouts/Layout.astro` 中修改 `backgroundImage` 的默认值。
-- 页面内图片：将文件放入 `public/images/`，在 Markdown 或 Astro 中使用 `/images/文件名.webp`。
-- `public/images/` 中的图片可以随 Git 提交。部署时记得一起提交新增的背景图。
-- 全站字体：使用 Chewy 显示拉丁字母、ZCOOL KuaiLe 显示中文。`Layout.astro` 和独立欢迎页分别载入 Google Fonts；若不希望依赖外网，可将字体文件放入 `public/`，再通过 `@font-face` 本地加载。
-- Font Awesome：`Layout.astro` 从 CDN 加载图标样式。离线环境下图标可能不显示；主页品牌页有独立字体引用。
-
-## 样式与响应式布局
-
-- `src/styles/global.css`：Tailwind 基础导入、全局横向溢出保护、媒体元素宽度和点击高亮设置。
-- `tailwind.config.js`：字体、标题字号、阴影和淡入动画等扩展；添加自定义 Tailwind 类后确认 `content` 路径能扫描到对应文件。
-- 页面与组件的多数样式写在 Astro markup 的 Tailwind 类中；`Sidebar.astro` 和欢迎页还包含局部 CSS。
-- 栅格以单列起步，再使用 `sm:`、`md:`、`xl:`、`2xl:` 逐步增强。新增页面应给内容容器设置 `w-full`、最大宽度和小屏内边距。
-- `Layout.astro` 的 `contentWidth` 同时约束页面导航宽度。若正文容器使用 `max-w-4xl`，传 `contentWidth="wide"`，使导航边缘与正文对齐。
-- `HeaderSection.astro` 的贡献图较宽，在窄屏提供内部横向滚动；新增横向内容时也应限制溢出范围。
-
-## RSS、sitemap 与正式构建
-
-`astro.config.mjs` 注册 React、MDX、Tailwind 和 sitemap 集成。当前页面主要使用 Astro 组件；集成保留了后续使用 React/MDX 的能力。Astro 默认使用静态构建，输出在 `dist/`。
-
-部署时将 `PUBLIC_SITE_URL` 设置为实际站点根域名，例如：
-
-```sh
-PUBLIC_SITE_URL=https://example.com npm run build
-```
-
-Windows PowerShell：
-
-```powershell
-$env:PUBLIC_SITE_URL = "https://example.com"
-npm run build
-```
-
-该变量用于 sitemap 和 RSS 的绝对地址。没有设置时，sitemap 集成会提示跳过；RSS 页面使用本地地址作为开发回退值，因此上线前应配置真实域名。部署静态站点时，把构建生成的 `dist/` 目录发布到静态托管服务即可。
-
-## 新增页面和组件
-
-1. 在 `src/pages/` 新建 Astro 文件决定 URL。
-2. 通过 `Layout` 的 `content` slot 使用全局背景、导航和页脚。
-3. 选择 `narrow` 或 `wide`，并让正文最大宽度与导航保持一致。
-4. 可复用的页面区块放入 `src/components/`，由页面导入组合。
-5. 需要首页入口时，再编辑 `WebsiteGrid.astro` 或 `site.config.ts` 的导航。
-
-将页面专用内容优先放在对应 `.astro` 文件；将可复用的展示模块抽成组件；将重复的站点文本和链接放配置/数据数组；文章正文放 Markdown 内容集合。这样能减少重复页面逻辑。
-
-## 常用命令
-
-```sh
-npm run dev       # 本地开发服务器
-npm run build     # 生成静态站点到 dist/
-npm run preview   # 本地预览最近一次构建
-npm run astro     # 直接调用 Astro CLI
-```
-
-修改依赖后更新 `package-lock.json` 并提交。当前 `package.json` 没有单独的测试脚本；构建可以检查 Astro 页面和内容集合的编译问题。
+如需每天同步，在仓库的 Settings → Secrets and variables → Actions → Variables 添加 `SYNC_CONTRIBUTIONS`，值为 `true`。计划时间为北京时间每天 04:17。删除变量即可停用定时更新。默认不启用定时同步。

@@ -1,6 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { siteConfig } from "../../site.config";
+import { siteConfig } from "../config/site";
 ---
 
 <Layout title={`关于 | ${siteConfig.author}`} description={`关于 ${siteConfig.author} 和这个个人空间。`}>
@@ -8,7 +8,7 @@ import { siteConfig } from "../../site.config";
         <section class="mx-auto w-full max-w-3xl rounded-[28px] border border-white/10 bg-zinc-950/80 p-5 shadow-xl sm:p-8 md:px-10 md:py-10" aria-labelledby="about-title">
             <a href="/homepage/" class="text-sm text-zinc-300 hover:text-white">← 返回首页</a>
             <h1 id="about-title" class="mt-6 text-4xl font-bold text-white">关于</h1>
-            <div class="mt-6 space-y-5 leading-8 text-zinc-300">
+            <div class="mt-6 space-y-5 font-body leading-8 text-zinc-300">
                 <p>你好，我是 {siteConfig.author}。欢迎来到我的个人空间。</p>
                 <p>这里用来整理个人网站、软件和博客文章。内容会随着项目慢慢补充。</p>
             </div>

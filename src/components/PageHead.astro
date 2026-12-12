@@ -1,0 +1,46 @@
+---
+import "../styles/global.css";
+import { siteConfig } from "../config/site";
+
+export interface Props {
+    title?: string;
+    description?: string;
+    image?: string;
+    published?: Date;
+    updated?: Date;
+    noindex?: boolean;
+}
+
+const {
+    title = siteConfig.title,
+    description = siteConfig.description,
+    image = "/images/BG.jpg",
+    published, updated, noindex,
+} = Astro.props;
+const base = Astro.site ?? Astro.url;
+const canonical = new URL(Astro.url.pathname, base);
+const preview = new URL(image, base);
+---
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="author" content={siteConfig.author} />
+<meta name="theme-color" content="#09090b" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="alternate" type="application/rss+xml" title={`${siteConfig.author} RSS`} href="/rss.xml" />
+{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+<meta property="og:locale" content={siteConfig.ogLocale} />
+<meta property="og:site_name" content={siteConfig.title} />
+<meta property="og:type" content={published ? "article" : "website"} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={preview} />
+{published && <meta property="article:published_time" content={published.toISOString()} />}
+{updated && <meta property="article:modified_time" content={updated.toISOString()} />}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={preview} />

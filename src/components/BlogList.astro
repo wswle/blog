@@ -1,11 +1,8 @@
 ---
-import { getCollection } from "astro:content";
+import { getPosts, formatDate } from "../utils/blog";
+import PostTags from "./PostTags.astro";
 
-const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
-    (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime(),
-);
-const formatDate = (date: Date) =>
-    new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium" }).format(date);
+const posts = await getPosts();
 ---
 
 <section class="mt-4 pb-4" aria-labelledby="blog-list-heading">
@@ -37,13 +34,11 @@ const formatDate = (date: Date) =>
                                 {post.data.title}
                             </a>
                         </h4>
-                        <p class="mt-2 line-clamp-3 text-sm leading-6 text-zinc-300">
+                        <p class="mt-2 line-clamp-3 font-body text-sm leading-6 text-zinc-300">
                             {post.data.description}
                         </p>
                         <div class="mt-auto flex flex-wrap gap-2 pt-4">
-                            {post.data.tags.map((tag) => (
-                                <span class="rounded-full bg-white/10 px-2.5 py-1 text-xs text-zinc-300">{tag}</span>
-                            ))}
+                            <PostTags tags={post.data.tags} />
                         </div>
                     </div>
                 </article>

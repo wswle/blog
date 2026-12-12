@@ -1,0 +1,24 @@
+---
+import { faArrowUp } from "@fortawesome/free-solid-svg-icons";
+import Icon from "./Icon.astro";
+---
+
+<a href="#page-top" id="back-to-top" aria-label="回到顶部" hidden
+    class="fixed bottom-5 right-4 z-30 rounded-full border border-white/20 bg-zinc-900/95 p-3.5 text-white shadow-lg hover:text-pink-300 sm:right-6">
+    <Icon icon={faArrowUp} class="block" />
+</a>
+
+<script>
+    const backToTop = document.querySelector<HTMLAnchorElement>("#back-to-top");
+    if (backToTop) {
+        const update = () => { backToTop.hidden = window.scrollY < window.innerHeight * 0.7; };
+        window.addEventListener("scroll", update, { passive: true });
+        window.addEventListener("resize", update);
+        backToTop.addEventListener("click", event => {
+            event.preventDefault();
+            document.getElementById("page-top")?.focus({ preventScroll: true });
+            window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+        });
+        update();
+    }
+</script>

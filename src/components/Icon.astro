@@ -1,0 +1,17 @@
+---
+import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
+
+interface Props {
+    icon: IconDefinition;
+    class?: string;
+}
+
+const { icon, class: className } = Astro.props;
+const [width, height, , , path] = icon.icon;
+---
+
+<svg class:list={["inline-block shrink-0", className]} xmlns="http://www.w3.org/2000/svg"
+    viewBox={`0 0 ${width} ${height}`} width={`${width / height}em`} height="1em"
+    fill="currentColor" aria-hidden="true" focusable="false">
+    {(Array.isArray(path) ? path : [path]).map(d => <path d={d} />)}
+</svg>

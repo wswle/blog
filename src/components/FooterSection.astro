@@ -1,21 +1,12 @@
 ---
-import { navLinks, siteConfig } from "../../site.config";
+import { navLinks, siteConfig } from "../config/site";
 ---
 
-<footer class="mt-auto w-full">
-    <div class="border-t border-zinc-800"></div>
-
-    <div class="bg-black py-1 md:py-1">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            
-            <div class="text-center">
-                <nav class="mb-3 flex flex-wrap justify-center gap-x-5 gap-y-2" aria-label="页脚导航">
-                    {navLinks.map((link) => <a class="text-xs text-zinc-400 transition hover:text-white" href={link.href}>{link.text}</a>)}
-                    <a class="text-xs text-zinc-400 transition hover:text-white" href="/rss.xml">RSS</a>
-                </nav>
-                <p class="text-sm tracking-wider text-zinc-500"><span class="text-xs">©</span> {new Date().getFullYear()} {siteConfig.author} · 保留所有权利</p>
-            </div>
-
-        </div>
-    </div>
+<footer class="mt-auto w-full border-t border-zinc-800 bg-black px-4 py-3 text-center">
+    <nav class="flex flex-wrap justify-center gap-x-5" aria-label="页脚导航">
+        {navLinks.map(link => (
+            <a class="inline-flex min-h-10 items-center text-sm text-zinc-300 transition hover:text-white" href={link.href}>{link.text}</a>
+        ))}
+    </nav>
+    <p class="text-sm tracking-wider text-zinc-400">© {new Date().getFullYear()} {siteConfig.author} · 保留所有权利</p>
 </footer>

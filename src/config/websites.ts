@@ -1,0 +1,18 @@
+export const sites = [
+    { name: "GitHub", url: "https://github.com/", category: "开发", description: "托管代码、协作开发与发现开源项目。", mark: "GH", tone: "from-zinc-700 to-zinc-950" },
+    { name: "MDN Web Docs", url: "https://developer.mozilla.org/zh-CN/", category: "开发", description: "查询 HTML、CSS、JavaScript 和 Web API 文档。", mark: "MDN", tone: "from-indigo-600 to-violet-800" },
+    { name: "Astro 文档", url: "https://docs.astro.build/zh-cn/", category: "开发", description: "Astro 官方中文文档与使用指南。", mark: "A", tone: "from-fuchsia-500 to-violet-700" },
+    { name: "Tailwind CSS", url: "https://tailwindcss.com/docs", category: "开发", description: "实用优先的 CSS 框架文档与样式查询。", mark: "TW", tone: "from-cyan-500 to-blue-700" },
+    { name: "Figma", url: "https://www.figma.com/", category: "设计", description: "在线界面设计、原型制作和团队协作。", mark: "F", tone: "from-violet-500 to-pink-600" },
+    { name: "Unsplash", url: "https://unsplash.com/", category: "设计", description: "浏览可用于设计灵感的摄影图片。", mark: "U", tone: "from-stone-600 to-zinc-900" },
+    { name: "Google Fonts", url: "https://fonts.google.com/", category: "设计", description: "查找网页字体并预览字体组合。", mark: "GF", tone: "from-blue-500 to-emerald-600" },
+    { name: "Coolors", url: "https://coolors.co/", category: "设计", description: "生成、整理和检查配色方案。", mark: "C", tone: "from-orange-500 to-pink-600" },
+    { name: "ChatGPT", url: "https://chatgpt.com/", category: "AI", description: "用于写作、学习、头脑风暴与日常问答。", mark: "AI", tone: "from-emerald-600 to-teal-800" },
+    { name: "Hugging Face", url: "https://huggingface.co/", category: "AI", description: "探索机器学习模型、数据集和演示应用。", mark: "HF", tone: "from-amber-400 to-orange-600" },
+    { name: "Replicate", url: "https://replicate.com/", category: "AI", description: "浏览和试用开源机器学习模型。", mark: "R", tone: "from-orange-500 to-rose-700" },
+    { name: "DeepL 翻译", url: "https://www.deepl.com/translator", category: "效率", description: "翻译文本并辅助理解外文资料。", mark: "D", tone: "from-blue-700 to-indigo-950" },
+    { name: "Notion", url: "https://www.notion.so/", category: "效率", description: "整理笔记、任务和项目资料。", mark: "N", tone: "from-neutral-600 to-neutral-950" },
+    { name: "在线 JSON 工具", url: "https://jsonformatter.org/", category: "效率", description: "格式化、校验和阅读 JSON 数据。", mark: "{}", tone: "from-sky-600 to-indigo-800" },
+    { name: "freeCodeCamp", url: "https://www.freecodecamp.org/learn/", category: "学习", description: "通过互动课程练习编程与网页开发。", mark: "FCC", tone: "from-emerald-700 to-green-950" },
+    { name: "Can I use", url: "https://caniuse.com/", category: "学习", description: "查询浏览器对 Web 特性的兼容情况。", mark: "Can I", tone: "from-lime-600 to-green-800" },
+];

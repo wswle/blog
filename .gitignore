@@ -27,3 +27,6 @@ pnpm-debug.log*
 
 /public/*
 !/public/images/
+!/public/_headers
+!/public/favicon.svg
+/src/assets/ui.woff2

@@ -1,68 +1,72 @@
 ---
+import { faGlobe, faBook } from "@fortawesome/free-solid-svg-icons";
+import Icon from "../components/Icon.astro";
 import WebList from "../components/WebList.astro";
 import BlogList from "../components/BlogList.astro";
+
+const tabs = [
+    { id: "web", name: "常用网站", icon: faGlobe },
+    { id: "blog", name: "博客文章", icon: faBook },
+];
 ---
 
 <div class="mt-4">
-    <div id="content-tabs" role="tablist" aria-label="内容分类" class="mb-5 flex items-center justify-center gap-2 sm:mb-6 sm:gap-6">
-        <button type="button" id="tab-web" role="tab" aria-selected="true" aria-controls="content-web" tabindex="0" class="content-tab flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-lg active:scale-95 sm:px-6 sm:text-xl">
-            <i class="fas fa-globe" aria-hidden="true"></i> 常用网站
-        </button>
-        <button type="button" id="tab-blog" role="tab" aria-selected="false" aria-controls="content-blog" tabindex="-1" class="content-tab flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-lg active:scale-95 sm:px-6 sm:text-xl">
-            <i class="fas fa-book" aria-hidden="true"></i> 博客文章
-        </button>
+    <div id="content-tabs" role="tablist" aria-label="内容分类" class="mb-5 flex scroll-mt-5 items-center justify-center gap-2 sm:mb-6 sm:gap-6">
+        {tabs.map((tab, index) => (
+            <button type="button" id={`tab-${tab.id}`} role="tab" aria-selected={index === 0 ? "true" : "false"}
+                aria-controls={`content-${tab.id}`} tabindex={index === 0 ? 0 : -1}
+                class="flex min-h-11 items-center gap-2 rounded-xl bg-zinc-950/65 px-3 py-2 text-sm font-bold text-zinc-200 transition hover:-translate-y-0.5 aria-selected:bg-zinc-950/85 aria-selected:text-pink-200 aria-selected:ring-1 aria-selected:ring-pink-200/70 sm:px-6 sm:text-xl">
+                <Icon icon={tab.icon} /> {tab.name}
+            </button>
+        ))}
     </div>
-
-    <div id="content-web" role="tabpanel" aria-labelledby="tab-web" tabindex="0" class="transition-opacity duration-500">
+    <div id="content-web" role="tabpanel" aria-labelledby="tab-web" tabindex="0" class="scroll-mt-24">
         <WebList />
     </div>
-    <div id="content-blog" role="tabpanel" aria-labelledby="tab-blog" tabindex="0" class="hidden transition-opacity duration-500">
+    <div id="content-blog" role="tabpanel" aria-labelledby="tab-blog" tabindex="0" class="scroll-mt-24" hidden>
         <BlogList />
     </div>
 </div>
 
 <script>
-    const tabWeb = document.querySelector<HTMLButtonElement>("#tab-web");
-    const tabBlog = document.querySelector<HTMLButtonElement>("#tab-blog");
-    const contentWeb = document.querySelector<HTMLElement>("#content-web");
-    const contentBlog = document.querySelector<HTMLElement>("#content-blog");
+    const tabList = document.getElementById("content-tabs")!;
+    const tabs = [...tabList.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = tabs.map(tab => document.getElementById(tab.getAttribute("aria-controls")!)!);
 
-    if (tabWeb && tabBlog && contentWeb && contentBlog) {
-        function switchTo(tab: "web" | "blog", updateUrl = true) {
-            const showBlog = tab === "blog";
-            contentBlog.classList.toggle("hidden", !showBlog);
-            contentWeb.classList.toggle("hidden", showBlog);
-            tabBlog.setAttribute("aria-selected", String(showBlog));
-            tabWeb.setAttribute("aria-selected", String(!showBlog));
-            tabBlog.tabIndex = showBlog ? 0 : -1;
-            tabWeb.tabIndex = showBlog ? -1 : 0;
-
-            for (const [button, selected] of [[tabWeb, !showBlog], [tabBlog, showBlog]] as const) {
-                button.classList.toggle("bg-white/20", selected);
-                button.classList.toggle("text-white", selected);
-                button.classList.toggle("bg-white/10", !selected);
-                button.classList.toggle("text-zinc-300", !selected);
-            }
-
-            if (updateUrl) history.replaceState(null, "", showBlog ? "#content-blog" : "#content-web");
-        }
-
-        tabWeb.addEventListener("click", () => switchTo("web"));
-        tabBlog.addEventListener("click", () => switchTo("blog"));
-        document.querySelector("#content-tabs")?.addEventListener("keydown", (event) => {
-            if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-            event.preventDefault();
-            const nextTab = event.key === "Home"
-                ? tabWeb
-                : event.key === "End"
-                    ? tabBlog
-                    : event.target === tabWeb ? tabBlog : tabWeb;
-            switchTo(nextTab === tabBlog ? "blog" : "web");
-            nextTab.focus();
+    function select(index: number, updateUrl = true) {
+        tabs.forEach((tab, i) => {
+            tab.setAttribute("aria-selected", String(i === index));
+            tab.tabIndex = i === index ? 0 : -1;
+            panels[i].hidden = i !== index;
         });
-
-        const syncFromHash = () => switchTo(location.hash === "#content-blog" ? "blog" : "web", false);
-        window.addEventListener("hashchange", syncFromHash);
-        syncFromHash();
+        if (updateUrl) history.replaceState(history.state, "", "#" + panels[index].id);
     }
+
+    tabs.forEach((tab, i) => tab.addEventListener("click", () => select(i)));
+    tabList.addEventListener("keydown", event => {
+        const current = tabs.indexOf(event.target as HTMLButtonElement);
+        const targets: Record<string, number> = {
+            Home: 0, End: tabs.length - 1,
+            ArrowRight: (current + 1) % tabs.length,
+            ArrowLeft: (current + tabs.length - 1) % tabs.length,
+        };
+        if (!Object.hasOwn(targets, event.key)) return;
+        event.preventDefault();
+        const next = targets[event.key];
+        select(next);
+        tabs[next].focus();
+    });
+
+    function syncFromHash() {
+        const id = location.hash === "#web-collection" ? "content-web" : location.hash.slice(1);
+        const index = panels.findIndex(panel => panel.id === id);
+        if (index < 0) {
+            if (!id) select(0, false);
+            return;
+        }
+        select(index, false);
+        tabList.scrollIntoView({ block: "start" });
+    }
+    window.addEventListener("hashchange", syncFromHash);
+    syncFromHash();
 </script>

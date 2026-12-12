@@ -1,30 +1,43 @@
+@import "@fontsource/chewy/latin-400.css";
 @import "tailwindcss/base";
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
 
-/* 添加到您的 global.css 文件 */
-html.no-scrollbar {
-    overflow: -moz-scrollbars-none; /* Firefox */
-    -ms-overflow-style: none; /* IE and Edge */
+@font-face {
+    font-family: "ZCOOL KuaiLe";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../assets/ui.woff2") format("woff2");
 }
 
-html.no-scrollbar::-webkit-scrollbar {
-    display: none; /* Chrome, Safari, Opera */
-}
-
-html,
-body {
-    min-width: 320px;
+html, body {
     overflow-x: clip;
 }
 
-img,
-video,
-svg {
-    max-width: 100%;
+.no-scrollbar {
+    scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
 }
 
-button,
-a {
+button, a {
     -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+    outline: 2px solid #f9a8d4;
+    outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+    input[type="search"] { font-size: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0s !important;
+    }
 }

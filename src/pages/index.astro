@@ -1,63 +1,78 @@
 ---
-// src/pages/index.astro
-import "../styles/global.css";
-// import Layout from '../layouts/Layout.astro';
+import Background from "../components/Background.astro";
+import PageHead from "../components/PageHead.astro";
+import { siteConfig } from "../config/site";
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang={siteConfig.lang}>
     <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Iamwle</title>
-        <meta name="theme-color" content="#07090d" />
-        <meta name="description" content="Iamwle 的个人空间，欢迎来到我的世界。" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Chewy&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet" />
+        <PageHead title={siteConfig.author} image="/images/SH.jpg" />
     </head>
     <body
         class="welcome-page flex min-h-[100svh] flex-col items-center justify-center bg-black text-center font-sans text-white"
     >
+        <Background name="SH" />
         <div
             class="welcome-card z-10 flex w-[min(90%,420px)] animate-fade-in flex-col items-center rounded-[28px] border border-white/25 bg-transparent px-8 py-10 sm:px-12 sm:py-12"
         >
             <h1
                 class="mb-[15px] animate-fade-in text-title-base font-bold leading-tight tracking-[2px] drop-shadow-title sm:text-title-sm md:text-title-md"
             >
-                Iamwle
+                {siteConfig.author}
             </h1>
             <h2
-                class="mb-8 animate-fade-in text-subtitle-baset font-bold leading-tight drop-shadow-title sm:text-subtitle-sm md:text-subtitle-md"
+                class="mb-8 animate-fade-in text-subtitle-base font-bold leading-tight drop-shadow-title sm:text-subtitle-sm md:text-subtitle-md"
             >
-                Welcome to my world.
+                {siteConfig.greeting}
             </h2>
 
             <a
                 href="/homepage/"
                 class="enter-button inline-flex min-h-11 items-center justify-center rounded-lg border border-white/30 bg-transparent px-6 py-2 text-button-base font-medium text-white opacity-0 transition-all duration-300 hover:-translate-y-0.5 hover:border-white/60 hover:bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:px-7 sm:py-2.5 sm:text-button-sm md:px-8 md:py-3 md:text-button-md"
-                aria-label="进入 Iamwle 首页"
+                aria-label={"进入 " + siteConfig.author + " 首页"}
                 style="animation: fadeIn 2s ease-out 0.6s forwards"
             >
                 进入首页
             </a>
 
             <div
-                class="mt-[25px] font-light text-white/60 opacity-0 animate-fade-in-delay-2 drop-shadow-text sm:text-[0.9em] md:text-[1em]"
+                class="copyright mt-[25px] font-light text-white/60 opacity-0 animate-fade-in-delay-2 drop-shadow-text sm:text-[0.9em] md:text-[1em]"
             >
-                © 2023-2025 by Iamwle
+                © {siteConfig.since}–{new Date().getFullYear()} by {siteConfig.author}
             </div>
         </div>
     </body>
 </html>
 
 <style>
-    .welcome-page::before {
-        position: fixed;
-        z-index: -10;
-        inset: 0;
-        background: url("/images/SH.jpg") center / cover no-repeat;
-        content: "";
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+        .welcome-page :global(#page-background) {
+            inset: -7px;
+            transform: translate3d(var(--x, 0), var(--y, 0), 0);
+            transition: transform 180ms ease-out;
+        }
+    }
+
+    /* 竖屏保留人物面部空间，文字阴影只作用于字形。 */
+    @media (max-aspect-ratio: 1/1) {
+        .welcome-page {
+            justify-content: flex-end;
+            padding-block: 1.5rem max(5svh, env(safe-area-inset-bottom));
+        }
+        .welcome-page .welcome-card {
+            text-shadow: 0 1px 3px #000, 0 0 7px #000;
+            outline: 1px solid rgb(0 0 0 / 18%);
+        }
+        .welcome-card .enter-button {
+            color: #111;
+            text-shadow: 0 1px 3px #fff, 0 0 6px #fff;
+            border-color: rgb(0 0 0 / 55%);
+            box-shadow: 0 0 0 1px rgb(255 255 255 / 60%);
+        }
+        .welcome-card .copyright {
+            color: white;
+        }
     }
 
     .welcome-card {
@@ -96,3 +111,26 @@ import "../styles/global.css";
         }
     }
 </style>
+
+<script>
+    const enter = document.querySelector<HTMLAnchorElement>(".enter-button");
+    document.addEventListener("keydown", event => {
+        if (event.key !== "Enter" || event.repeat || event.isComposing || event.defaultPrevented) return;
+        if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.target !== document.body) return;
+        enter?.click();
+    });
+
+    const backdrop = document.getElementById("page-background");
+    const motion = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    if (backdrop) {
+        document.addEventListener("pointermove", event => {
+            if (!motion.matches || event.pointerType !== "mouse") return;
+            backdrop.style.setProperty("--x", (0.5 - event.clientX / innerWidth) * 12 + "px");
+            backdrop.style.setProperty("--y", (0.5 - event.clientY / innerHeight) * 12 + "px");
+        });
+        document.addEventListener("pointerleave", () => {
+            backdrop.style.removeProperty("--x");
+            backdrop.style.removeProperty("--y");
+        });
+    }
+</script>

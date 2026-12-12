@@ -1,20 +1,16 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import WebBlogSwitcher from '../layouts/WebBlogSwitcher.astro';
-import Sidebar from '../components/Sidebar.astro';
-import WebsiteGrid from '../components/WebsiteGrid.astro';
-import HeaderSection from '../components/HeaderSection.astro'; 
-import "../styles/global.css";
+import Layout from "../layouts/Layout.astro";
+import WebBlogSwitcher from "../layouts/WebBlogSwitcher.astro";
+import Sidebar from "../components/Sidebar.astro";
+import WebsiteGrid from "../components/WebsiteGrid.astro";
+import HeaderSection from "../components/HeaderSection.astro";
 ---
 
 <Layout>
-    <Fragment slot="sidebar">
-        <Sidebar />
-    </Fragment>
-    
+    <HeaderSection slot="intro" />
+    <Sidebar slot="sidebar" />
     <Fragment slot="content">
-        <HeaderSection />
         <WebsiteGrid />
-        <WebBlogSwitcher/>
+        <WebBlogSwitcher />
     </Fragment>
 </Layout>

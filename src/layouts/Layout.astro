@@ -1,87 +1,72 @@
 ---
-// src/layouts/Layout.astro
-
-import "../styles/global.css";
+import Background from "../components/Background.astro";
+import BackToTop from "../components/BackToTop.astro";
 import FooterSection from "../components/FooterSection.astro";
-import { navLinks, siteConfig } from "../../site.config";
+import PageHead, { type Props as HeadProps } from "../components/PageHead.astro";
+import { navLinks, siteConfig } from "../config/site";
 
-interface Props {
-    title?: string;
-    description?: string;
+interface Props extends HeadProps {
     contentWidth?: "narrow" | "wide";
-    backgroundImage?: string;
 }
 
-const {
-    title = siteConfig.title,
-    description = siteConfig.description,
-    contentWidth = "narrow",
-    backgroundImage = "/images/BG.jpg",
-} = Astro.props;
+const { contentWidth = "narrow", ...head } = Astro.props;
 const hasSidebar = Astro.slots.has("sidebar");
-const contentWidthClass = contentWidth === "wide" ? "max-w-4xl" : "max-w-3xl";
 ---
 
 <!doctype html>
 <html lang={siteConfig.lang} class="dark no-scrollbar">
     <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta name="description" content={description} />
-        <meta name="theme-color" content="#09090b" />
-        <meta property="og:locale" content={siteConfig.ogLocale} />
-        <meta property="og:type" content="website" />
-        <meta property="og:title" content={title} />
-        <meta property="og:description" content={description} />
-        <link rel="alternate" type="application/rss+xml" title={`${siteConfig.author} RSS`} href="/rss.xml" />
-        <title>{title}</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Chewy&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet" />
-        <link
-            rel="stylesheet"
-            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-        />
+        <PageHead {...head} />
     </head>
-
-    <body
-        class="relative flex min-h-screen w-full flex-col bg-zinc-950 font-sans text-white selection:bg-pink-400 selection:text-black"
-    >
-        <div
-            class="fixed inset-0 -z-20 bg-cover bg-center"
-            style={{ backgroundImage: `url('${backgroundImage}')` }}
-        >
-        </div>
-        <div class="fixed inset-0 -z-10"></div>
-
+    <body id="page-top" tabindex="-1" class="relative flex min-h-screen supports-[height:100dvh]:min-h-[100dvh] w-full flex-col bg-zinc-950 font-sans text-white selection:bg-pink-400 selection:text-black focus:outline-none">
+        <Background />
+        <a class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-zinc-950 focus:p-3" href="#main-content-wrapper">跳到主要内容</a>
         <div class:list={[
-            "relative mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 gap-4 sm:gap-6",
-            hasSidebar ? "xl:grid-cols-[220px_minmax(0,1fr)]" : "xl:grid-cols-1",
+            "relative mx-auto grid w-full flex-1 grid-cols-1 content-start gap-5 px-4 pb-10 pt-5 sm:gap-6 sm:px-6 md:pt-12 xl:pt-16",
+            hasSidebar ? "max-w-6xl xl:grid-cols-[196px_minmax(0,1fr)] xl:gap-x-12" :
+                contentWidth === "wide" ? "max-w-[59rem]" : "max-w-[51rem]",
         ]}>
-            <aside
-                id="sidebar"
-                class:list={[
-                    "sticky top-0 hidden h-screen min-w-0 flex-col gap-4 overflow-y-auto px-4 pb-8 pt-16 no-scrollbar xl:pt-[17rem]",
-                    hasSidebar ? "xl:flex" : "xl:hidden",
-                ]}
-            >
-                <slot name="sidebar" />
-            </aside>
-
-            <main
-                id="main-content-wrapper"
-                class="min-w-0 flex flex-col gap-5 px-4 pb-10 pt-5 sm:gap-6 sm:px-6 md:pt-12 xl:pt-16"
-            >
-                <nav class:list={["mx-auto mb-1 flex w-full flex-wrap justify-end gap-2 xl:hidden", contentWidthClass]} aria-label="主导航">
-                    {navLinks.map((link) => <a href={link.href} class="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/10 bg-zinc-950/75 px-4 text-sm text-zinc-200 transition hover:border-white/25 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-300">{link.text}</a>)}
-                    <a href="/rss.xml" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/10 bg-zinc-950/75 px-4 text-sm text-zinc-200 transition hover:border-white/25 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-300"><i class="fas fa-rss text-xs" aria-hidden="true"></i>RSS</a>
+            <header class:list={["min-w-0", hasSidebar && "xl:col-start-2"]}>
+                <nav class:list={["flex flex-wrap items-center justify-end gap-2 sm:gap-3", hasSidebar && "mb-4 xl:hidden"]} aria-label="主导航">
+                    {navLinks.map(link => (
+                        <a href={link.href} aria-current={Astro.url.pathname === link.href ? "page" : undefined}
+                            class="inline-flex min-h-10 items-center rounded-full border border-white/10 bg-zinc-950/80 px-3 text-sm text-zinc-200 transition hover:border-white/30 hover:text-white aria-[current=page]:border-pink-300/60 sm:px-4">
+                            {link.text}
+                        </a>
+                    ))}
                 </nav>
-                {!hasSidebar && <nav class:list={["mx-auto mb-2 hidden w-full items-center justify-end gap-3 xl:flex", contentWidthClass]} aria-label="主导航">{navLinks.map((link) => <a href={link.href} class="rounded-full border border-white/10 bg-zinc-950/70 px-4 py-2 text-sm text-zinc-300 transition hover:border-white/25 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-300">{link.text}</a>)}<a href="/rss.xml" class="rounded-full border border-white/10 bg-zinc-950/70 px-4 py-2 text-sm text-zinc-300 transition hover:border-white/25 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-300">RSS</a></nav>}
+                <slot name="intro" />
+            </header>
+            {hasSidebar && (
+                <aside id="sidebar" class="min-w-0 self-start xl:sticky xl:top-5 xl:col-start-1 xl:row-start-2 xl:max-h-[calc(100dvh-2.5rem)] xl:overflow-y-auto no-scrollbar">
+                    <button type="button" id="sidebar-toggle" class="flex min-h-11 w-full items-center justify-between rounded-xl bg-zinc-900 px-4 text-sm xl:hidden"
+                        aria-controls="sidebar-content" aria-expanded="false">
+                        个人资料与最新文章 <span aria-hidden="true">＋</span>
+                    </button>
+                    <div id="sidebar-content" class="mt-3 hidden flex-col gap-4 xl:mt-0 xl:flex">
+                        <slot name="sidebar" />
+                    </div>
+                </aside>
+            )}
+            <main id="main-content-wrapper" class="flex min-w-0 flex-col gap-5 sm:gap-6">
                 <slot name="content" />
             </main>
         </div>
-
+        <BackToTop />
         <FooterSection />
-
     </body>
 </html>
+
+<script>
+    const toggle = document.querySelector<HTMLButtonElement>("#sidebar-toggle");
+    const panel = document.querySelector<HTMLElement>("#sidebar-content");
+    if (toggle && panel) {
+        toggle.addEventListener("click", () => {
+            const open = toggle.getAttribute("aria-expanded") !== "true";
+            toggle.setAttribute("aria-expanded", String(open));
+            panel.classList.toggle("hidden", !open);
+            panel.classList.toggle("flex", open);
+            toggle.querySelector("span")!.textContent = open ? "−" : "＋";
+        });
+    }
+</script>

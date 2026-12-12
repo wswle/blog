@@ -1,0 +1,16 @@
+---
+import { backgroundSources, type BackgroundName } from "../utils/backgrounds";
+
+interface Props { name?: BackgroundName }
+const { name = "BG" } = Astro.props;
+const sources = backgroundSources(name);
+const srcset = (images: {id: string; width: number}[]) =>
+    images.map(({ id, width }) => `/media/${id}.webp ${width}w`).join(", ");
+---
+
+<picture id="page-background" class="pointer-events-none fixed inset-0 -z-10 block select-none" aria-hidden="true">
+    <source type="image/webp" media="(max-aspect-ratio: 2/3)" srcset={srcset(sources.phone)} sizes="(max-aspect-ratio: 9/16) 56.25vh, 100vw" />
+    <source type="image/webp" media="(max-aspect-ratio: 1/1)" srcset={srcset(sources.tablet)} sizes="(max-aspect-ratio: 3/4) 75vh, 100vw" />
+    <source type="image/webp" srcset={srcset(sources.landscape)} sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" />
+    <img src={`/images/${name}.jpg`} alt="" fetchpriority="high" decoding="async" class:list={["h-full w-full object-cover", name === "SH" && "landscape:object-[75%_center]"]} />
+</picture>
