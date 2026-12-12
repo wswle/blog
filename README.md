@@ -28,13 +28,13 @@ npm run dev -- --host 127.0.0.1
 
 ## 构建和部署
 
-将示例域名换成正式访问域名，执行生产构建并预览。
+执行生产构建并预览。
 
 ```sh
-PUBLIC_SITE_URL=https://example.com npm run build
+npm run build
 npm run preview
 ```
 
-静态托管平台使用 `npm run build` 构建，发布 `dist/`。在平台环境变量中配置 `PUBLIC_SITE_URL`，用于生成规范链接、分享图地址、RSS 和站点地图。Cloudflare Pages 也可读取 `CF_PAGES_URL`。两者都没有时，构建使用本机地址并跳过站点地图。
+静态托管平台使用 `npm run build` 构建，发布 `dist/`。规范链接、分享图地址、RSS 和站点地图默认使用 [www.iamwle.top](https://www.iamwle.top/)。如需更换域名，可在构建环境中设置 `PUBLIC_SITE_URL`。
 
 GitHub 工作流区分构建检查和可选的贡献图同步。构建检查不会自动发布网站，详情见[部署与自动化](docs/PROJECT_GUIDE.md#部署与自动化)。

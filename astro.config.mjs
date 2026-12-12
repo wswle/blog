@@ -4,8 +4,8 @@ import tailwind from "@astrojs/tailwind";
 import sitemap from "@astrojs/sitemap";
 import siteAssets from "./scripts/site-assets.mjs";
 
-const url = process.env.PUBLIC_SITE_URL || process.env.CF_PAGES_URL;
-const site = url ? new URL(url).origin : undefined;
+// 让正式链接在本地构建、Cloudflare 和预览分支上保持一致。
+const site = new URL(process.env.PUBLIC_SITE_URL || "https://www.iamwle.top").origin;
 
 export default defineConfig({
     site,
@@ -13,6 +13,6 @@ export default defineConfig({
         siteAssets,
         mdx(),
         tailwind(),
-        ...(site ? [sitemap({ filter: page => !/\/404(?:\.html|\/)?$/.test(page) })] : []),
+        sitemap({ filter: page => !/\/404(?:\.html|\/)?$/.test(page) }),
     ],
 });

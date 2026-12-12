@@ -140,9 +140,9 @@ import Layout from "../layouts/Layout.astro";
 ## 部署与自动化
 
 1. 将仓库连接到静态托管平台，选用 Node.js 22.16.0、npm 10，使用 `npm ci` 安装、`npm run build` 构建，输出目录为 `dist`。现有根路径链接适用于域名根目录，子目录部署需要统一增加路径前缀。
-2. 在平台构建环境中设置 `PUBLIC_SITE_URL`，例如 `https://example.com`，不要带路径。没有设置时会尝试 `CF_PAGES_URL`。两者都缺失时使用本机地址，跳过 sitemap。自定义域名应显式配置，避免把预览分支域名写入正式链接。
-3. 发布前可运行 `PUBLIC_SITE_URL=https://example.com npm run build`，检查 `dist/rss.xml`、`dist/sitemap-index.xml` 和文章分享图地址。将示例域名替换成真实域名。`public/_headers` 提供 Cloudflare Pages 缓存规则，带哈希的 `/_astro/` 资源长缓存，普通媒体和 RSS 使用较短缓存。
-4. `.github/workflows/build.yml` 在推送 main、创建或更新拉取请求及手动触发时安装依赖并构建。可设置仓库变量 `PUBLIC_SITE_URL`。未设置时，仅在检查任务中使用 `https://example.org` 验证站点地图生成。此工作流不会发布。
+2. `astro.config.mjs` 默认使用 [www.iamwle.top](https://www.iamwle.top/) 生成规范链接。若要更换正式域名，在平台构建环境中设置 `PUBLIC_SITE_URL`，填写包含协议且不带路径的域名。预览分支也会使用正式链接。
+3. 发布前运行 `npm run build`，检查 `dist/rss.xml`、`dist/sitemap-index.xml` 和文章分享图地址。`public/_headers` 提供 Cloudflare Pages 缓存规则，带哈希的 `/_astro/` 资源长缓存，普通媒体和 RSS 使用较短缓存。
+4. `.github/workflows/build.yml` 在推送 main、创建或更新拉取请求及手动触发时安装依赖并构建。可设置仓库变量 `PUBLIC_SITE_URL` 覆盖项目默认域名。此工作流不会发布。
 
 ### 贡献图同步
 
