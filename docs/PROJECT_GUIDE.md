@@ -182,10 +182,10 @@ console.log("Hello, blog!");
 
 ### 背景、图片、视频和图标
 
-- 欢迎页视频：替换 `public/LG5A.mp4`；引用地址在 `src/pages/index.astro` 的 `<source>`。
-- 站内背景图：替换 `public/images/bg_1752236367_8931.jpeg`，或者同时更新 `src/layouts/Layout.astro` 的背景 URL。
+- 欢迎页使用 `public/images/SH.jpg`，按原图亮度全屏显示。
+- 首页、博客列表、文章详情和关于页共用 `public/images/BG.jpg`。可在 `src/layouts/Layout.astro` 中修改 `backgroundImage` 的默认值。
 - 页面内图片：将文件放入 `public/images/`，在 Markdown 或 Astro 中使用 `/images/文件名.webp`。
-- 当前 `.gitignore` 也忽略了整个 `public/` 目录。资源放入该目录后本地可以使用；若要通过 Git 部署新资源，请先移除 `.gitignore` 中的 `public/` 规则，或对需要纳入版本管理的文件执行 `git add -f public/路径/文件名`。已被 Git 跟踪的文件不会因为忽略规则自动取消跟踪。
+- `public/images/` 中的图片可以随 Git 提交。部署时记得一起提交新增的背景图。
 - 全站字体：使用 Chewy 显示拉丁字母、ZCOOL KuaiLe 显示中文。`Layout.astro` 和独立欢迎页分别载入 Google Fonts；若不希望依赖外网，可将字体文件放入 `public/`，再通过 `@font-face` 本地加载。
 - Font Awesome：`Layout.astro` 从 CDN 加载图标样式。离线环境下图标可能不显示；主页品牌页有独立字体引用。
 

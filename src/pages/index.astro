@@ -19,19 +19,6 @@ import "../styles/global.css";
     <body
         class="welcome-page flex min-h-[100svh] flex-col items-center justify-center bg-black text-center font-sans text-white"
     >
-        <video
-            aria-hidden="true"
-            playsinline
-            autoplay
-            loop
-            muted
-            preload="metadata"
-            class="welcome-video fixed inset-0 -z-20 h-full w-full object-cover"
-        >
-            <source src="/LG5A.mp4" type="video/mp4" />
-            您的浏览器不支持视频标签。
-        </video>
-
         <div
             class="welcome-card z-10 flex w-[min(90%,420px)] animate-fade-in flex-col items-center rounded-[28px] border border-white/25 bg-transparent px-8 py-10 sm:px-12 sm:py-12"
         >
@@ -69,7 +56,7 @@ import "../styles/global.css";
         position: fixed;
         z-index: -10;
         inset: 0;
-        background: linear-gradient(180deg, rgb(3 6 12 / 35%), rgb(3 6 12 / 65%));
+        background: url("/images/SH.jpg") center / cover no-repeat;
         content: "";
     }
 
@@ -101,10 +88,6 @@ import "../styles/global.css";
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .welcome-video {
-            display: none;
-        }
-
         .welcome-card,
         .welcome-card * {
             animation: none !important;

@@ -25,4 +25,5 @@ pnpm-debug.log*
 
 .vscode/
 
-public/
+/public/*
+!/public/images/

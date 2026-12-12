@@ -9,12 +9,14 @@ interface Props {
     title?: string;
     description?: string;
     contentWidth?: "narrow" | "wide";
+    backgroundImage?: string;
 }
 
 const {
     title = siteConfig.title,
     description = siteConfig.description,
     contentWidth = "narrow",
+    backgroundImage = "/images/BG.jpg",
 } = Astro.props;
 const hasSidebar = Astro.slots.has("sidebar");
 const contentWidthClass = contentWidth === "wide" ? "max-w-4xl" : "max-w-3xl";
@@ -46,7 +48,8 @@ const contentWidthClass = contentWidth === "wide" ? "max-w-4xl" : "max-w-3xl";
         class="relative flex min-h-screen w-full flex-col bg-zinc-950 font-sans text-white selection:bg-pink-400 selection:text-black"
     >
         <div
-            class="fixed inset-0 -z-20 bg-[url('/images/bg_1752236367_8931.jpeg')] bg-cover bg-center"
+            class="fixed inset-0 -z-20 bg-cover bg-center"
+            style={{ backgroundImage: `url('${backgroundImage}')` }}
         >
         </div>
         <div class="fixed inset-0 -z-10"></div>
