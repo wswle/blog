@@ -144,6 +144,12 @@ import Layout from "../layouts/Layout.astro";
 3. 发布前运行 `npm run build`，检查 `dist/rss.xml`、`dist/sitemap-index.xml` 和文章分享图地址。`public/_headers` 提供 Cloudflare Pages 缓存规则，带哈希的 `/_astro/` 资源长缓存，普通媒体和 RSS 使用较短缓存。
 4. `.github/workflows/build.yml` 在推送 main、创建或更新拉取请求及手动触发时安装依赖并构建。可设置仓库变量 `PUBLIC_SITE_URL` 覆盖项目默认域名。此工作流不会发布。
 
+### Cloudflare Workers 静态发布
+
+当前站点使用 Cloudflare Workers Builds，项目名为 `blog`。生产分支为 `main`，项目根目录为仓库根目录。构建命令使用 `npm run build`，部署命令使用 `npx wrangler deploy`。
+
+根目录的 `wrangler.jsonc` 指向已生成的 `dist/`，并指定缺失页面使用 `404.html`。请保留这个文件。图片缩放和封面绘制依赖 Node.js，只在静态构建阶段执行。如果部署日志出现 `astro add cloudflare` 或重复执行构建，先检查线上提交是否包含此配置，以及平台工作目录是否正确。
+
 ### 贡献图同步
 
 主页默认展示 `src/assets/contributions.svg` 中保留的装饰动画。访客无需连接 GitHub。系统选择减少动态效果时，贡献图改为静态显示。
