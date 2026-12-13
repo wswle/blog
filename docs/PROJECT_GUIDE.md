@@ -15,7 +15,7 @@
 | 页面或文件 | 作用和扩展方式 |
 | --- | --- |
 | `src/pages/index.astro` | 独立欢迎页，展示 SH 背景和透明卡片。点击按钮或直接按 Enter 进入主页。按钮保留 0.6 秒延迟和 2 秒淡入，鼠标视差仅在支持精确指针且允许动态效果时启用。 |
-| `src/pages/homepage.astro` | 用 `intro`、`sidebar`、`content` 三个插槽组合主页。桌面侧栏与 WEBSITE 在同一网格行，窄屏使用折叠按钮。 |
+| `src/pages/homepage.astro` | 用 `intro`、`sidebar`、`content` 三个插槽组合主页。桌面侧栏固定，个人资料卡与贡献图底边对齐。高度不足时优先显示完整侧栏，窄屏使用折叠按钮。 |
 | `src/layouts/Layout.astro` | 共用导航、正文、背景、回到顶部和页脚。默认窄版，`contentWidth="wide"` 适合列表页。短页面页脚贴底，长页面跟在正文之后。 |
 | `src/layouts/WebBlogSwitcher.astro` | 在常用网站和博客卡片之间切换，支持左右方向键、Home、End，以及 `#content-web` 和 `#content-blog` 直达链接。兼容原有的 `#web-collection`。 |
 | `src/pages/blog/index.astro` | 博客归档。搜索标题、摘要和标签，支持分享 `/blog/?tag=前端&q=CSS` 这类筛选地址。 |

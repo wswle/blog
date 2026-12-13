@@ -23,7 +23,7 @@ const hasSidebar = Astro.slots.has("sidebar");
         <a class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-zinc-950 focus:p-3" href="#main-content-wrapper">跳到主要内容</a>
         <div class:list={[
             "relative mx-auto grid w-full flex-1 grid-cols-1 content-start gap-5 px-4 pb-10 pt-5 sm:gap-6 sm:px-6 md:pt-12 xl:pt-16",
-            hasSidebar ? "max-w-6xl xl:grid-cols-[196px_minmax(0,1fr)] xl:gap-x-12" :
+            hasSidebar ? "max-w-6xl [--sidebar-width:196px] xl:grid-cols-[var(--sidebar-width)_minmax(0,1fr)] xl:gap-x-12" :
                 contentWidth === "wide" ? "max-w-[59rem]" : "max-w-[51rem]",
         ]}>
             <header class:list={["min-w-0", hasSidebar && "xl:col-start-2"]}>
@@ -38,17 +38,17 @@ const hasSidebar = Astro.slots.has("sidebar");
                 <slot name="intro" />
             </header>
             {hasSidebar && (
-                <aside id="sidebar" class="min-w-0 self-start xl:sticky xl:top-5 xl:col-start-1 xl:row-start-2 xl:max-h-[calc(100dvh-2.5rem)] xl:overflow-y-auto no-scrollbar">
+                <aside id="sidebar" class="min-w-0 self-start xl:fixed xl:top-[var(--sidebar-top,21rem)] xl:w-[var(--sidebar-width)]">
                     <button type="button" id="sidebar-toggle" class="flex min-h-11 w-full items-center justify-between rounded-xl bg-zinc-900 px-4 text-sm xl:hidden"
                         aria-controls="sidebar-content" aria-expanded="false">
                         个人资料与最新文章 <span aria-hidden="true">＋</span>
                     </button>
-                    <div id="sidebar-content" class="mt-3 hidden flex-col gap-4 xl:mt-0 xl:flex">
+                    <div id="sidebar-content" class="mt-3 hidden flex-col gap-4 xl:mt-0 xl:flex xl:[@media(max-height:765px)]:gap-2">
                         <slot name="sidebar" />
                     </div>
                 </aside>
             )}
-            <main id="main-content-wrapper" class="flex min-w-0 flex-col gap-5 sm:gap-6">
+            <main id="main-content-wrapper" class:list={["flex min-w-0 flex-col gap-5 sm:gap-6", hasSidebar && "xl:col-start-2"]}>
                 <slot name="content" />
             </main>
         </div>
@@ -58,6 +58,25 @@ const hasSidebar = Astro.slots.has("sidebar");
 </html>
 
 <script>
+    const sidebar = document.getElementById("sidebar");
+    const profile = document.getElementById("profile-card");
+    const chart = document.getElementById("contribution-chart");
+    if (sidebar && profile && chart) {
+        // 按贡献图在页面中的初始位置对齐，滚动时保持侧栏不动。
+        const alignSidebar = () => {
+            if (getComputedStyle(sidebar).position !== "fixed") return;
+            const chartBottom = chart.getBoundingClientRect().bottom + window.scrollY;
+            const top = chartBottom - profile.getBoundingClientRect().height;
+            const limit = window.innerHeight - sidebar.offsetHeight - 12;
+            sidebar.style.setProperty("--sidebar-top", Math.max(12, Math.min(top, limit)) + "px");
+        };
+        const observer = new ResizeObserver(alignSidebar);
+        observer.observe(chart.closest("header")!);
+        observer.observe(sidebar);
+        window.addEventListener("resize", alignSidebar);
+        alignSidebar();
+    }
+
     const toggle = document.querySelector<HTMLButtonElement>("#sidebar-toggle");
     const panel = document.querySelector<HTMLElement>("#sidebar-content");
     if (toggle && panel) {
