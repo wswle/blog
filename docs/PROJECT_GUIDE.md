@@ -43,14 +43,10 @@
 
 `src/config/site.ts` 保存 `siteConfig` 和 `navLinks`。修改作者、站点标题、介绍、语言、欢迎语、起始年份、分享文案和导航。标题及介绍是独立文案，更名时一并调整。
 
-`src/config/social.ts` 只显示已配置的账号。在文件顶部导入对应图标，并在 `socialLinks` 数组添加条目。若要添加邮箱入口，可以使用以下写法并将示例地址换成自己的邮箱。
+`src/config/social.ts` 管理首页的联系方式。图标按 `socialLinks` 数组的顺序显示。修改 `email` 即可更新邮箱提示和收件人。新增链接时，在文件顶部导入图标，并在数组中添加包含 `name`、`href` 和 `icon` 的条目。
 
-```ts
-import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
-
-// 在 socialLinks 数组内增加一项
-{ name: "邮箱", href: "mailto:me@example.com", icon: faEnvelope },
-```
+- 微信图标点击后复制 `wechatId`。浏览器不允许写入剪贴板时，会显示并选中微信号，方便手动复制。
+- Telegram 图标直接打开对话链接。配置 `telegramUser` 时填写用户名，省略开头的 `@`。
 
 `src/config/sidebar.ts` 管理 `location`、`role`、`interests` 和 `recentPosts`。将最近文章数量设为 0 可以隐藏时间线。
 

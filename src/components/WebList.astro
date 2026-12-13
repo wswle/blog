@@ -10,7 +10,7 @@ const categories = ["全部", ...new Set(sites.map((site) => site.category))];
     <div class="mb-4 flex flex-col gap-4 rounded-2xl border border-white/10 bg-zinc-950/75 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div>
             <h3 id="web-collection-title" class="text-lg font-bold text-white sm:text-xl">常用网站收纳</h3>
-            <p class="mt-1 font-body text-sm text-zinc-300">按类别浏览，或搜索名称和用途。</p>
+            <p class="mt-1 font-body text-sm text-zinc-300">按类别浏览，或搜索名称、域名和用途。</p>
         </div>
         <label class="relative block w-full sm:max-w-xs">
             <span class="sr-only">搜索常用网站</span>
@@ -43,7 +43,7 @@ const categories = ["全部", ...new Set(sites.map((site) => site.category))];
                 rel="noopener noreferrer"
                 data-site-card
                 data-category={site.category}
-                data-search={`${site.name} ${site.description} ${site.category}`.toLocaleLowerCase()}
+                data-search={`${site.name} ${new URL(site.url).hostname} ${site.description} ${site.category}`.toLocaleLowerCase()}
                 class="group flex min-w-0 items-start gap-4 rounded-2xl border border-white/10 bg-zinc-950/80 p-4 transition hover:-translate-y-0.5 hover:border-pink-300/35 hover:bg-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-300 sm:p-5"
             >
                 <span class={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${site.tone} text-sm font-bold tracking-wide text-white shadow-lg`} aria-hidden="true">
