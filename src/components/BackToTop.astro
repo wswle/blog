@@ -3,10 +3,13 @@ import { faArrowUp } from "@fortawesome/free-solid-svg-icons";
 import Icon from "./Icon.astro";
 ---
 
-<a href="#page-top" id="back-to-top" aria-label="回到顶部" hidden
-    class="fixed bottom-5 right-4 z-30 rounded-full border border-white/20 bg-zinc-900/95 p-3.5 text-white shadow-lg hover:text-pink-300 sm:right-6">
-    <Icon icon={faArrowUp} class="block" />
-</a>
+<!-- 始终预留按钮和上下间距，避免显示时页面跳动或遮住最后一张卡片。 -->
+<div class="pointer-events-none sticky bottom-5 z-30 my-5 mr-4 h-[3.375rem] w-11 shrink-0 self-end sm:mr-6">
+    <a href="#page-top" id="back-to-top" aria-label="回到顶部" title="回到顶部" hidden
+        class="pointer-events-auto grid h-full w-full place-items-center rounded-full border border-white/20 bg-zinc-900/95 text-white shadow-lg transition-colors hover:text-pink-300 [&[hidden]]:hidden">
+        <Icon icon={faArrowUp} />
+    </a>
+</div>
 
 <script>
     const backToTop = document.querySelector<HTMLAnchorElement>("#back-to-top");

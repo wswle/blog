@@ -59,9 +59,6 @@ const recent = (await getPosts()).slice(0, sidebar.recentPosts);
     }
     li:first-child .timeline-node { background: #f9a8d4; }
     @media (max-width: 1279.98px) {
-        .side-card {
-            text-shadow: 0 1px 2px #060911, 0 0 4px #060911, 0 0 7px rgb(6 9 17 / 80%);
-        }
         #profile-card :global(svg) {
             filter: drop-shadow(0 1px 2px #060911);
         }

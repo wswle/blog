@@ -22,7 +22,7 @@ const hasSidebar = Astro.slots.has("sidebar");
         <Background />
         <a class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-zinc-950 focus:p-3" href="#main-content-wrapper">跳到主要内容</a>
         <div class:list={[
-            "relative mx-auto grid w-full flex-1 grid-cols-1 content-start gap-5 px-4 pb-10 pt-5 sm:gap-6 sm:px-6 md:pt-12 xl:pt-16",
+            "relative mx-auto grid w-full flex-1 grid-cols-1 content-start gap-5 px-4 pt-5 sm:gap-6 sm:px-6 md:pt-12 xl:pt-16",
             hasSidebar ? "max-w-6xl [--sidebar-width:196px] xl:grid-cols-[var(--sidebar-width)_minmax(0,1fr)] xl:gap-x-12" :
                 contentWidth === "wide" ? "max-w-[59rem]" : "max-w-[51rem]",
         ]}>

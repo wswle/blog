@@ -2,11 +2,11 @@
 import { navLinks, siteConfig } from "../config/site";
 ---
 
-<footer class="mt-auto w-full border-t border-zinc-800 bg-black px-4 py-3 text-center">
+<footer class="glass-surface mt-auto w-full px-4 pb-[5px] text-center text-white">
     <nav class="flex flex-wrap justify-center gap-x-5" aria-label="页脚导航">
         {navLinks.map(link => (
-            <a class="inline-flex min-h-10 items-center text-sm text-zinc-300 transition hover:text-white" href={link.href}>{link.text}</a>
+            <a class="inline-flex min-h-8 items-center text-sm transition-colors hover:text-pink-200" href={link.href}>{link.text}</a>
         ))}
     </nav>
-    <p class="text-sm tracking-wider text-zinc-400">© {new Date().getFullYear()} {siteConfig.author} · 保留所有权利</p>
+    <p class="text-sm tracking-wider">© {new Date().getFullYear()} {siteConfig.author} · 保留所有权利</p>
 </footer>
