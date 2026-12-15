@@ -1,4 +1,7 @@
 ---
+import LanguageSwitch from "../components/LanguageSwitch.astro";
+import Label from "../components/Label.astro";
+import { translatedAttribute } from "../i18n";
 import Background from "../components/Background.astro";
 import BackToTop from "../components/BackToTop.astro";
 import FooterSection from "../components/FooterSection.astro";
@@ -20,30 +23,31 @@ const hasSidebar = Astro.slots.has("sidebar");
     </head>
     <body id="page-top" tabindex="-1" class="relative flex min-h-screen supports-[height:100dvh]:min-h-[100dvh] w-full flex-col bg-zinc-950 font-sans text-white selection:bg-pink-400 selection:text-black focus:outline-none">
         <Background />
-        <a class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-zinc-950 focus:p-3" href="#main-content-wrapper">跳到主要内容</a>
+        <a class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-zinc-950 focus:p-3" href="#main-content-wrapper"><Label id="nav.skip" /></a>
         <div class:list={[
             "relative mx-auto grid w-full flex-1 grid-cols-1 content-start gap-5 px-4 pt-5 sm:gap-6 sm:px-6 md:pt-12 xl:pt-16",
             hasSidebar ? "max-w-6xl [--sidebar-width:196px] xl:grid-cols-[var(--sidebar-width)_minmax(0,1fr)] xl:gap-x-12" :
                 contentWidth === "wide" ? "max-w-[59rem]" : "max-w-[51rem]",
         ]}>
-            <header class:list={["min-w-0", hasSidebar && "xl:col-start-2"]}>
-                <nav class:list={["flex flex-wrap items-center justify-end gap-2 sm:gap-3", hasSidebar && "mb-4 xl:hidden"]} aria-label="主导航">
+            <header class:list={["relative min-w-0", hasSidebar && "xl:col-start-2"]}>
+                <nav class:list={["flex flex-wrap items-center justify-end gap-1 min-[375px]:gap-2 sm:gap-3", hasSidebar && "mb-4 xl:absolute xl:right-0 xl:top-2 xl:z-10"]} {...translatedAttribute("aria-label", "nav.main")}>
                     {navLinks.map(link => (
                         <a href={link.href} aria-current={Astro.url.pathname === link.href ? "page" : undefined}
-                            class="inline-flex min-h-10 items-center rounded-full border border-white/10 bg-zinc-950/80 px-3 text-sm text-zinc-200 transition hover:border-white/30 hover:text-white aria-[current=page]:border-pink-300/60 sm:px-4">
-                            {link.text}
+                            class="glass-surface inline-flex min-h-10 items-center rounded-full px-1.5 text-sm text-white transition-colors hover:border-white/60 aria-[current=page]:border-pink-300/80 aria-[current=page]:text-pink-200 min-[375px]:px-2.5 sm:px-4">
+                            <Label id={link.text} />
                         </a>
                     ))}
+                    <LanguageSwitch />
                 </nav>
                 <slot name="intro" />
             </header>
             {hasSidebar && (
-                <aside id="sidebar" class="min-w-0 self-start xl:fixed xl:top-[var(--sidebar-top,21rem)] xl:w-[var(--sidebar-width)]">
-                    <button type="button" id="sidebar-toggle" class="flex min-h-11 w-full items-center justify-between rounded-xl bg-zinc-900 px-4 text-sm xl:hidden"
+                <aside id="sidebar" class="min-w-0 self-start xl:col-start-1 xl:row-start-1 xl:row-end-3 xl:sticky xl:top-[var(--sidebar-top,1rem)]">
+                    <button type="button" id="sidebar-toggle" class="hidden min-h-11 w-full items-center justify-between rounded-xl bg-zinc-900 px-4 text-sm xl:hidden"
                         aria-controls="sidebar-content" aria-expanded="false">
-                        个人资料与最新文章 <span aria-hidden="true">＋</span>
+                        <Label id="sidebar.toggle" /> <span aria-hidden="true">＋</span>
                     </button>
-                    <div id="sidebar-content" class="mt-3 hidden flex-col gap-4 xl:mt-0 xl:flex xl:[@media(max-height:765px)]:gap-2">
+                    <div id="sidebar-content" class="mt-3 flex flex-col gap-4 xl:mt-0 xl:[@media(max-height:850px)]:gap-2">
                         <slot name="sidebar" />
                     </div>
                 </aside>
@@ -62,13 +66,13 @@ const hasSidebar = Astro.slots.has("sidebar");
     const profile = document.getElementById("profile-card");
     const chart = document.getElementById("contribution-chart");
     if (sidebar && profile && chart) {
-        // 按贡献图在页面中的初始位置对齐，滚动时保持侧栏不动。
+        // 保持资料卡与贡献图底部对齐。sticky 的范围止于内容区，自动避开页脚。
         const alignSidebar = () => {
-            if (getComputedStyle(sidebar).position !== "fixed") return;
+            if (getComputedStyle(sidebar).position !== "sticky") return;
             const chartBottom = chart.getBoundingClientRect().bottom + window.scrollY;
             const top = chartBottom - profile.getBoundingClientRect().height;
             const limit = window.innerHeight - sidebar.offsetHeight - 12;
-            sidebar.style.setProperty("--sidebar-top", Math.max(12, Math.min(top, limit)) + "px");
+            sidebar.style.setProperty("--sidebar-top", Math.min(top, limit) + "px");
         };
         const observer = new ResizeObserver(alignSidebar);
         observer.observe(chart.closest("header")!);
@@ -80,12 +84,13 @@ const hasSidebar = Astro.slots.has("sidebar");
     const toggle = document.querySelector<HTMLButtonElement>("#sidebar-toggle");
     const panel = document.querySelector<HTMLElement>("#sidebar-content");
     if (toggle && panel) {
+        toggle.classList.replace("hidden", "flex");
+        panel.classList.add("max-xl:hidden");
         toggle.addEventListener("click", () => {
             const open = toggle.getAttribute("aria-expanded") !== "true";
             toggle.setAttribute("aria-expanded", String(open));
-            panel.classList.toggle("hidden", !open);
-            panel.classList.toggle("flex", open);
-            toggle.querySelector("span")!.textContent = open ? "−" : "＋";
+            panel.classList.toggle("max-xl:hidden", !open);
+            toggle.querySelector("[aria-hidden]")!.textContent = open ? "−" : "＋";
         });
     }
 </script>

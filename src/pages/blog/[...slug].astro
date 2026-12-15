@@ -1,11 +1,14 @@
 ---
+import PostDate from "../../components/PostDate.astro";
 import { render, type CollectionEntry } from "astro:content";
 import { faShareNodes } from "@fortawesome/free-solid-svg-icons";
 import Icon from "../../components/Icon.astro";
 import PostTags from "../../components/PostTags.astro";
+import { translatedAttribute } from "../../i18n";
+import Label from "../../components/Label.astro";
 import Layout from "../../layouts/Layout.astro";
 import { siteConfig } from "../../config/site";
-import { getPosts, formatDate, readingMinutes } from "../../utils/blog";
+import { getPosts, readingMinutes } from "../../utils/blog";
 
 type Post = CollectionEntry<"blog">;
 interface Props { post: Post; previous?: Post; next?: Post }
@@ -29,48 +32,48 @@ const outline = headings.filter(heading => heading.depth === 2 || heading.depth 
     <Fragment slot="content">
         <div id="reading-progress" aria-hidden="true" class="fixed inset-x-0 top-0 z-50 h-1 origin-left scale-x-0 bg-gradient-to-r from-purple-400 to-pink-300"></div>
         <article class="mx-auto w-full min-w-0 max-w-3xl rounded-[28px] border border-white/10 bg-zinc-950/85 p-5 shadow-xl [overflow-wrap:anywhere] sm:p-8 md:p-10">
-            <a href="/blog/" class="text-sm text-zinc-300 hover:text-white">← 所有文章</a>
+            <a href="/blog/" class="text-sm text-zinc-300 hover:text-white">← <Label id="article.all" /></a>
             <header class="mb-7 mt-6 border-b border-white/10 pb-7">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <p class="text-sm leading-6 text-zinc-300">
-                        <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
-                        {updatedDate && <> · 更新于 <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time></>}
-                        · 约 {readingMinutes(post.body ?? "")} 分钟读完
+                        <PostDate date={pubDate} />
+                        {updatedDate && <> · <Label id="article.updated" /> <PostDate date={updatedDate} /></>}
+                        · <Label id="article.reading" values={{ minutes: readingMinutes(post.body ?? "") }} />
                     </p>
-                    <button id="share-article" type="button" data-title={title} data-message={siteConfig.shareMessage}
+                    <button id="share-article" type="button" data-title={title}
                         class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 text-sm text-zinc-200 hover:border-pink-300/40 hover:bg-white/10">
-                        <Icon icon={faShareNodes} />分享文章
+                        <Icon icon={faShareNodes} /><Label id="article.share" />
                     </button>
                 </div>
                 <span id="share-status" class="text-sm text-pink-200" role="status"></span>
-                <h1 class="mt-4 text-3xl font-bold leading-tight text-white sm:text-4xl">{title}</h1>
-                <p class="mt-4 font-body leading-7 text-zinc-300 sm:text-lg">{description}</p>
+                <h1 lang="zh-CN" class="mt-4 text-3xl font-bold leading-tight text-white sm:text-4xl">{title}</h1>
+                <p lang="zh-CN" class="mt-4 font-body leading-7 text-zinc-300 sm:text-lg">{description}</p>
                 <div class="mt-5 flex flex-wrap gap-2"><PostTags tags={tags} /></div>
             </header>
 
             {outline.length > 0 && (
                 <details class="mb-7 rounded-2xl border border-white/10 bg-white/5 px-5 py-3" open>
-                    <summary class="cursor-pointer leading-7 text-pink-200">文章目录</summary>
-                    <nav aria-label="文章目录" class="mt-2 flex flex-col font-body text-sm text-zinc-200">
+                    <summary class="cursor-pointer leading-7 text-pink-200"><Label id="article.contents" /></summary>
+                    <nav {...translatedAttribute("aria-label", "article.contents")} class="mt-2 flex flex-col font-body text-sm text-zinc-200">
                         {outline.map(heading => (
-                            <a href={`#${heading.slug}`} class:list={["py-2 hover:text-pink-300", heading.depth === 3 && "pl-5"]}>{heading.text}</a>
+                            <a lang="zh-CN" href={`#${heading.slug}`} class:list={["py-2 hover:text-pink-300", heading.depth === 3 && "pl-5"]}>{heading.text}</a>
                         ))}
                     </nav>
                 </details>
             )}
-            <div id="post-body" class="prose prose-invert max-w-none font-body leading-8 prose-headings:scroll-mt-8 prose-a:text-pink-300 prose-a:decoration-pink-300/50 prose-strong:text-white">
+            <div id="post-body" lang="zh-CN" class="prose prose-invert max-w-none font-body leading-8 prose-headings:scroll-mt-8 prose-a:text-pink-300 prose-a:decoration-pink-300/50 prose-strong:text-white">
                 <Content />
             </div>
             {(previous || next) && (
-                <nav aria-label="相邻文章" class="mt-10 grid gap-4 border-t border-white/15 pt-6 sm:grid-cols-2">
+                <nav {...translatedAttribute("aria-label", "article.more")} class="mt-10 grid gap-4 border-t border-white/15 pt-6 sm:grid-cols-2">
                     {previous && (
                         <a rel="prev" href={`/blog/${previous.slug}/`} class="hover:text-pink-200">
-                            <span class="mb-2 block text-sm text-zinc-400">← 上一篇</span>{previous.data.title}
+                            <span class="mb-2 block text-sm text-zinc-400">← <Label id="article.prev" /></span><span lang="zh-CN">{previous.data.title}</span>
                         </a>
                     )}
                     {next && (
                         <a rel="next" href={`/blog/${next.slug}/`} class="text-right hover:text-pink-200 sm:col-start-2">
-                            <span class="mb-2 block text-sm text-zinc-400">下一篇 →</span>{next.data.title}
+                            <span class="mb-2 block text-sm text-zinc-400"><Label id="article.next" /> →</span><span lang="zh-CN">{next.data.title}</span>
                         </a>
                     )}
                 </nav>
@@ -86,6 +89,8 @@ const outline = headings.filter(heading => heading.depth === 2 || heading.depth 
 </style>
 
 <script>
+    import { t, locale, type Key } from "../../i18n";
+
     const article = document.querySelector("article")!;
     const progress = document.getElementById("reading-progress")!;
     const share = document.querySelector<HTMLButtonElement>("#share-article")!;
@@ -102,11 +107,23 @@ const outline = headings.filter(heading => heading.depth === 2 || heading.depth 
     new ResizeObserver(updateProgress).observe(article);
     updateProgress();
 
+    function message(node: HTMLElement, key?: Key) {
+        node.dataset.message = key ?? "";
+        node.textContent = key ? t(key) : "";
+        node.lang = locale();
+    }
+
+    document.addEventListener("iamwle:languagechange", () => {
+        for (const node of article.querySelectorAll<HTMLElement>("[data-message]")) {
+            message(node, node.dataset.message as Key);
+        }
+    });
+
     for (const code of article.querySelectorAll<HTMLElement>("pre > code")) {
         const pre = code.parentElement!;
         const button = document.createElement("button");
         button.type = "button";
-        button.textContent = "复制代码";
+        message(button, "article.copy");
         button.className = "block ml-auto mt-5 -mb-3 min-h-9 rounded-lg border border-white/15 px-3 text-sm text-zinc-200 hover:text-pink-200";
         button.setAttribute("aria-live", "polite");
         pre.before(button);
@@ -115,25 +132,25 @@ const outline = headings.filter(heading => heading.depth === 2 || heading.depth 
             clearTimeout(timer);
             try {
                 await navigator.clipboard.writeText(code.textContent ?? "");
-                button.textContent = "已复制";
+                message(button, "article.copied");
             } catch {
                 const range = document.createRange();
                 range.selectNodeContents(code);
                 const selection = getSelection();
                 selection?.removeAllRanges();
                 selection?.addRange(range);
-                button.textContent = "请手动复制";
+                message(button, "article.manual");
             }
-            timer = window.setTimeout(() => { button.textContent = "复制代码"; }, 2200);
+            timer = window.setTimeout(() => { message(button, "article.copy"); }, 2200);
         });
     }
 
     share.addEventListener("click", async () => {
-        status.textContent = "";
+        message(status);
         const url = location.href;
         if (navigator.share) {
             try {
-                await navigator.share({ title: share.dataset.title, text: share.dataset.message, url });
+                await navigator.share({ title: share.dataset.title, text: t("article.shareMessage"), url });
                 return;
             } catch (error) {
                 if (error instanceof DOMException && error.name === "AbortError") return;
@@ -141,9 +158,9 @@ const outline = headings.filter(heading => heading.depth === 2 || heading.depth 
         }
         try {
             await navigator.clipboard.writeText(url);
-            status.textContent = "文章链接已复制";
+            message(status, "article.linkCopied");
         } catch {
-            status.textContent = "请从地址栏复制链接";
+            message(status, "article.copyAddress");
         }
     });
 </script>

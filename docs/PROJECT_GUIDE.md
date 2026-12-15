@@ -15,12 +15,13 @@
 | 页面或文件 | 作用和扩展方式 |
 | --- | --- |
 | `src/pages/index.astro` | 独立欢迎页，展示 SH 背景和透明卡片。点击按钮或直接按 Enter 进入主页。按钮保留 0.6 秒延迟和 2 秒淡入，鼠标视差仅在支持精确指针且允许动态效果时启用。 |
-| `src/pages/homepage.astro` | 用 `intro`、`sidebar`、`content` 三个插槽组合主页。桌面侧栏固定，个人资料卡与贡献图底边对齐。高度不足时优先显示完整侧栏，窄屏使用折叠按钮。 |
+| `src/pages/homepage.astro` | 用 `intro`、`sidebar`、`content` 三个插槽组合主页。桌面侧栏在正文范围内固定，个人资料卡与贡献图底边对齐，接近页脚时自动让位。高度不足时优先显示完整侧栏，窄屏使用折叠按钮。 |
 | `src/layouts/Layout.astro` | 共用导航、正文、背景、回到顶部和页脚。默认窄版，`contentWidth="wide"` 适合列表页。短页面页脚贴底，长页面跟在正文之后。 |
-| `src/layouts/WebBlogSwitcher.astro` | 在常用网站和博客卡片之间切换，支持左右方向键、Home、End，以及 `#content-web` 和 `#content-blog` 直达链接。兼容原有的 `#web-collection`。 |
-| `src/pages/blog/index.astro` | 博客归档。搜索标题、摘要和标签，支持分享 `/blog/?tag=前端&q=CSS` 这类筛选地址。 |
+| `src/layouts/WebBlogSwitcher.astro` | 在常用网站和博客卡片之间切换，支持左右方向键、Home、End、空格，以及 `#content-web` 和 `#content-blog` 直达链接。脚本不可用时两组内容同时显示，入口使用普通锚点。 |
+| `src/pages/blog/index.astro` | 博客归档。先搜索全部文章再分页，默认每页 6 篇，可调整 `pageSize`。支持分享 `/blog/?tag=前端&q=CSS` 这类筛选地址。第二页起地址含 `page` 参数，修改筛选会回到第一页。 |
 | `src/pages/blog/[...slug].astro` | 文章目录、阅读时间、进度、代码复制、分享和相邻文章。复制或系统分享不可用时会提示手动操作。 |
-| `src/pages/about.astro` | 修改个人介绍和关于页面入口。 |
+| [`src/pages/about.md`](../src/pages/about.md) | 编辑关于页的个人介绍，访问地址为 `/about/`。 |
+| `src/layouts/About.astro` | 控制关于页的卡片样式、标题和导航按钮。 |
 | `src/pages/404.astro` | 生成 `/404.html`，提供返回首页和博客的入口，禁止索引。托管平台需将不存在的路径交给此页并返回 404 状态。 |
 | `src/pages/rss.xml.js` | 从已发布列表取最新 10 篇，带发布日期、摘要和分类。 |
 
@@ -29,19 +30,46 @@
 | 组件 | 职责 |
 | --- | --- |
 | `PageHead.astro` | 共用标题、描述、站点图标、规范链接、社交分享元数据和 RSS 发现链接。 |
+| `LanguageSwitch.astro`、`Label.astro` | 右上角的语言切换按钮和双语文案。页面通过 `src/i18n/client.ts` 更新文字和属性。 |
 | `Background.astro` | 按设备比例选择手机、平板或横屏背景，再按显示尺寸选择 WebP 宽度。保留原始 JPG 作为回退。 |
 | `HeaderSection.astro` | 主页标题、欢迎语、社交图标和独立缓存的贡献图。 |
 | `Sidebar.astro` | 个人信息、兴趣和最近文章，时间线从文章集合自动生成。 |
 | `WebsiteGrid.astro` | WEBSITE 快捷入口。修改文件顶部 `links` 数组可增加或调整卡片。 |
-| `WebList.astro` | 分类、搜索、数量和清除筛选。只把最近使用的分类保存到本机 `localStorage`，键名为 `iamwle:website-category`。禁用存储时仍可筛选。 |
-| `BlogList.astro` | 主页博客卡片和归档入口。 |
+| `WebList.astro` | 中英文搜索、分类和匹配文字高亮。点 × 或按 Esc 清空关键词并保留分类。无结果时可清除全部筛选。分类保存在 `localStorage` 的 `iamwle:website-category` 中。 |
+| `BlogList.astro` | 主页展示最近 6 篇文章，标题显示已发布总数。可调整 `slice(0, 6)` 的上限。 |
 | `PostTags.astro` | 复用可点击的标签，跳转到博客筛选结果。 |
 | `Icon.astro` | 将导入的 Font Awesome 图标渲染为 SVG，随 HTML 输出。 |
 | `BackToTop.astro`、`FooterSection.astro` | 滚动后显示回到顶部按钮，页脚共用导航、署名和构建年份。 |
 
+## 编辑关于页
+
+打开 [about.md](../src/pages/about.md)，保留开头三行布局配置，从第二个 `---` 下方开始写。页面已自带“关于”标题，正文可用 `##` 添加小标题。署名直接写在正文里，更名时也要在这里修改。保存后在本地开发服务器的 `/about/` 查看效果。个人介绍不会出现在博客列表或 RSS 中。
+
+```md
+你好，我是 **Iamwle**。
+
+## 最近在做什么
+
+- 整理常用网站
+- 写下学习笔记
+
+[看看我的博客](/blog/)
+```
+
+## 界面语言
+
+欢迎页沿用已保存的语言，不显示切换按钮。进入首页后，点击右上角的 **中文 / EN** 切换界面语言。网站默认显示中文，浏览器用 `localStorage` 的 `iamwle:language` 保存选择。禁用存储时，本页仍可切换。切换时保留网址、搜索条件和当前标签页。关于页的个人介绍、文章标题、摘要、正文和 RSS 都保留原文。
+
+1. 在 [zh-CN.ts](../src/i18n/zh-CN.ts) 和 [en.ts](../src/i18n/en.ts) 中维护同名的键。例如 `nav.home` 分别对应“首页”和“Home”。两边都要保留 `{author}`、`{count}` 等原有占位符。
+2. 在 Astro 组件中导入 `Label.astro`，用 `<Label id="nav.home" />` 输出文本。带参数时可写成 `<Label id="home.about" values={{ author: siteConfig.author }} />`。
+3. 从 `src/i18n/index.ts` 导入 `translatedAttribute` 可以翻译属性，例如 `<input {...translatedAttribute("placeholder", "web.placeholder")} />`。客户端动态提示用 `t()` 取当前语言，并监听 `iamwle:languagechange` 更新已显示的内容。
+4. 发布新中文标签时，在两份语言包中添加同名的 `tag.*` 条目。中文值须与文章中的标签相同。已有筛选链接继续使用原标签，搜索可匹配两种语言。
+
+生产构建会运行 `src/i18n/validate.ts`，检查两份语言包的键、空值和占位符，并核对收藏网站、兴趣标签和已发布文章的中文标签。出现错误时按提示在两份语言包补齐即可。草稿不参与检查。
+
 ## 配置入口
 
-`src/config/site.ts` 保存 `siteConfig` 和 `navLinks`。修改作者、站点标题、介绍、语言、欢迎语、起始年份、分享文案和导航。标题及介绍是独立文案，更名时一并调整。
+`src/config/site.ts` 保存作者、欢迎语、起始年份和导航链接。语言包中的 `site.title`、`site.description` 和 `article.shareMessage` 分别控制站点标题、介绍和分享文案。导航文字可用 `nav.*` 键。
 
 `src/config/social.ts` 管理首页的联系方式。图标按 `socialLinks` 数组的顺序显示。修改 `email` 即可更新邮箱提示和收件人。新增链接时，在文件顶部导入图标，并在数组中添加包含 `name`、`href` 和 `icon` 的条目。
 
@@ -50,14 +78,14 @@
 
 `src/config/sidebar.ts` 管理 `location`、`role`、`interests` 和 `recentPosts`。将最近文章数量设为 0 可以隐藏时间线。
 
-在 `src/config/websites.ts` 的 `sites` 数组中新增一项即可自动创建相应分类。例如可以加入下面这条记录。
+在 `src/config/websites.ts` 的 `sites` 数组中新增一项即可自动创建相应分类。下面的例子需要在两份语言包中添加 `category.dev`（开发 / Development）和 `bookmark.typescript`（阅读 TypeScript 手册与示例。 / Read the TypeScript handbook and examples.）。不需要翻译的品牌名可以直接填写。
 
 ```ts
 {
     name: "TypeScript",
     url: "https://www.typescriptlang.org/",
-    category: "开发",
-    description: "阅读 TypeScript 手册与示例。",
+    category: "category.dev",
+    description: "bookmark.typescript",
     mark: "TS",
     tone: "from-blue-500 to-blue-800",
 },
@@ -138,7 +166,14 @@ import Layout from "../layouts/Layout.astro";
 1. 将仓库连接到静态托管平台，选用 Node.js 22.16.0、npm 10，使用 `npm ci` 安装、`npm run build` 构建，输出目录为 `dist`。现有根路径链接适用于域名根目录，子目录部署需要统一增加路径前缀。
 2. `astro.config.mjs` 默认使用 [www.iamwle.top](https://www.iamwle.top/) 生成规范链接。若要更换正式域名，在平台构建环境中设置 `PUBLIC_SITE_URL`，填写包含协议且不带路径的域名。预览分支也会使用正式链接。
 3. 发布前运行 `npm run build`，检查 `dist/rss.xml`、`dist/sitemap-index.xml` 和文章分享图地址。`public/_headers` 提供 Cloudflare Pages 缓存规则，带哈希的 `/_astro/` 资源长缓存，普通媒体和 RSS 使用较短缓存。
-4. `.github/workflows/build.yml` 在推送 main、创建或更新拉取请求及手动触发时安装依赖并构建。可设置仓库变量 `PUBLIC_SITE_URL` 覆盖项目默认域名。此工作流不会发布。
+4. `.github/workflows/build.yml` 在推送 main、创建或更新拉取请求及手动触发时运行以下检查。可设置仓库变量 `PUBLIC_SITE_URL` 覆盖项目默认域名。此工作流不会发布。
+
+| 本地命令 | 检查内容 |
+| --- | --- |
+| `npm run check` | Astro 组件和 TypeScript 类型 |
+| `npm run build` | 翻译完整性与生产构建 |
+| `npm run check:links` | 检查 `dist/` 内的站内链接、锚点和资源文件，跳过外部网址 |
+| `npm run test:browser` | 使用本机 Chrome 和临时预览服务测试导航、侧栏、双语切换、搜索、分页与无脚本访问。测试仅在浏览器响应里复制文章卡片，项目文件不会出现测试文章。 |
 
 ### Cloudflare Workers 静态发布
 

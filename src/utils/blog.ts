@@ -7,8 +7,12 @@ export async function getPosts() {
     );
 }
 
-const dateFormat = new Intl.DateTimeFormat("zh-CN", { dateStyle: "long", timeZone: "Asia/Shanghai" });
-export const formatDate = (date: Date) => dateFormat.format(date);
+const dateOptions = { dateStyle: "long", timeZone: "Asia/Shanghai" } as const;
+const formats = {
+    "zh-CN": new Intl.DateTimeFormat("zh-CN", dateOptions),
+    en: new Intl.DateTimeFormat("en", dateOptions),
+};
+export const formatDate = (date: Date, lang: keyof typeof formats = "zh-CN") => formats[lang].format(date);
 export const tagUrl = (tag: string) => `/blog/?tag=${encodeURIComponent(tag)}`;
 
 export function readingMinutes(markdown: string) {

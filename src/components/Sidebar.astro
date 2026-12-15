@@ -1,30 +1,33 @@
 ---
+import PostDate from "./PostDate.astro";
 import { faLocationDot, faUser } from "@fortawesome/free-solid-svg-icons";
+import Label from "./Label.astro";
+import { translatedAttribute } from "../i18n";
 import { sidebar } from "../config/sidebar";
-import { getPosts, formatDate } from "../utils/blog";
+import { getPosts } from "../utils/blog";
 import Icon from "./Icon.astro";
 
 const recent = (await getPosts()).slice(0, sidebar.recentPosts);
 ---
 
-<section id="profile-card" class="side-card max-xl:glass-surface grid gap-4" aria-label="个人信息">
+<section id="profile-card" class="side-card max-xl:glass-surface grid gap-4" {...translatedAttribute("aria-label", "sidebar.profile")}>
     <div class="flex items-center gap-3"><Icon icon={faLocationDot} class="w-5" /> <strong>{sidebar.location}</strong></div>
     <div class="flex items-center gap-3"><Icon icon={faUser} class="w-5" /> <strong>{sidebar.role}</strong></div>
 </section>
 
-<section class="side-card max-xl:glass-surface grid grid-cols-4 gap-x-1 gap-y-3 text-center text-xs text-zinc-300" aria-label="兴趣标签">
-    {sidebar.interests.map(tag => <span>{tag}</span>)}
+<section class="side-card max-xl:glass-surface grid grid-cols-4 [html:lang(en)_&]:grid-cols-2 sm:[html:lang(en)_&]:grid-cols-4 xl:[html:lang(en)_&]:grid-cols-2 xl:[html:lang(en)_&]:gap-y-1 gap-x-1 gap-y-3 text-center text-xs text-zinc-300" {...translatedAttribute("aria-label", "sidebar.interests")}>
+    {sidebar.interests.map(tag => <Label id={tag} />)}
 </section>
 
 {recent.length > 0 && (
-    <section class="side-card max-xl:glass-surface" aria-label="最新文章">
+    <section class="side-card max-xl:glass-surface" {...translatedAttribute("aria-label", "sidebar.recent")}>
         <ol class="ml-2 space-y-5 border-l border-zinc-600 pl-5">
             {recent.map(({ slug, data }) => (
                 <li class="relative">
                     <span class="timeline-node" aria-hidden="true"></span>
                     <a href={`/blog/${slug}/`} class="group block">
-                        <time class="text-xs text-zinc-400" datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
-                        <span class="mt-1 block text-sm leading-5 text-zinc-100 group-hover:text-pink-200">{data.title}</span>
+                        <PostDate class="text-xs text-zinc-400" date={data.pubDate} />
+                        <span lang="zh-CN" class="mt-1 block text-sm leading-5 text-zinc-100 group-hover:text-pink-200">{data.title}</span>
                     </a>
                 </li>
             ))}
@@ -62,7 +65,7 @@ const recent = (await getPosts()).slice(0, sidebar.recentPosts);
         #profile-card :global(svg) {
             filter: drop-shadow(0 1px 2px #060911);
         }
-        .side-card, .side-card time { color: white; }
+        .side-card, .side-card :global(time) { color: white; }
         .side-card ol { border-color: rgb(255 255 255 / 40%); }
         .timeline-node {
             border-color: rgb(20 29 44 / 75%);
@@ -70,12 +73,16 @@ const recent = (await getPosts()).slice(0, sidebar.recentPosts);
         }
     }
     @media (min-width: 1280px) and (max-height: 850px) {
-        .side-card + .side-card { padding-block: 10px; }
+        .side-card + .side-card { padding-block: 8px; }
+        .side-card :global(time) { display: block; }
         .side-card ol > li + li { margin-top: 8px; }
-        .side-card a span { line-height: 1rem; }
+        .side-card a span { line-height: 1rem; margin-top: 2px; }
     }
     @media (min-width: 1280px) and (max-height: 765px) {
-        .side-card time { display: block; }
-        .side-card a span { margin-top: 2px; }
+        .side-card + .side-card { padding-block: 6px; }
+        .side-card ol > li + li { margin-top: 5px; }
+    }
+    @media (min-width: 1280px) and (max-height: 740px) {
+        .side-card a span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     }
 </style>

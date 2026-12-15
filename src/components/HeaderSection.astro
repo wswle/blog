@@ -2,7 +2,18 @@
 import { siteConfig } from "../config/site";
 import { socialLinks } from "../config/social";
 import contributions from "../assets/contributions.svg?url";
+import Label from "./Label.astro";
+import { keyFor, translatedAttribute } from "../i18n";
 import Icon from "./Icon.astro";
+
+function contactLabels(link: typeof socialLinks[number]) {
+    const key = keyFor(link.name);
+    const values = { account: link.account ?? "" };
+    return key ? {
+        ...translatedAttribute("aria-label", key, values),
+        ...translatedAttribute("title", key, values),
+    } : { "aria-label": link.name, title: link.name };
+}
 
 const socialButton = "social-button glass-surface flex h-11 w-11 items-center justify-center rounded-[14px] text-xl text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-300";
 ---
@@ -14,21 +25,21 @@ const socialButton = "social-button glass-surface flex h-11 w-11 items-center ju
         </span>
     </h1>
     <p class="text-sm italic tracking-widest text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]">{siteConfig.greeting}</p>
-    <div class="flex w-full max-w-[16.75rem] flex-wrap justify-center gap-3 min-[580px]:max-w-full lg:justify-start" role="group" aria-label="联系方式">
+    <div class="flex w-full max-w-[16.75rem] flex-wrap justify-center gap-3 min-[580px]:max-w-full lg:justify-start" role="group" {...translatedAttribute("aria-label", "contact.group")}>
         {socialLinks.map(link => link.copy !== undefined ? (
             <div class="relative">
-                <button type="button" data-copy-account={link.copy} aria-label={link.name} title={link.name}
+                <button type="button" data-copy-account={link.copy} {...contactLabels(link)}
                     class:list={[socialButton, "hover:text-[#07c160]"]}>
                     <Icon icon={link.icon} />
                 </button>
                 <span role="status" class="pointer-events-none absolute bottom-full left-0 z-30 mb-2 whitespace-nowrap rounded-lg bg-zinc-900/95 px-3 py-2 font-body text-sm shadow-lg empty:hidden"></span>
                 <label hidden class="absolute bottom-full left-0 z-30 mb-2 w-48 rounded-xl bg-zinc-900 p-3 font-body text-sm shadow-lg">
-                    请手动复制微信号
+                    <Label id="contact.manual" />
                     <input readonly value={link.copy} class="mt-2 w-full rounded-md bg-white/10 px-2 py-1 text-center text-base" />
                 </label>
             </div>
         ) : (
-            <a href={link.href} aria-label={link.name} title={link.name}
+            <a href={link.href} {...contactLabels(link)}
                 target={link.href.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer"
                 class:list={[socialButton, "hover:text-pink-200"]}>
                 <Icon icon={link.icon} />
@@ -36,7 +47,7 @@ const socialButton = "social-button glass-surface flex h-11 w-11 items-center ju
         ))}
     </div>
     <div id="contribution-chart" class="mb-4 w-full overflow-hidden rounded-2xl border border-white/25 bg-white/5 shadow-glass-content">
-        <img src={contributions} width="880" height="192" alt="贡献格动画" decoding="async" class="block h-auto w-full" />
+        <img src={contributions} width="880" height="192" {...translatedAttribute("alt", "contact.chart")} decoding="async" class="block h-auto w-full" />
     </div>
 </div>
 
@@ -47,6 +58,7 @@ const socialButton = "social-button glass-surface flex h-11 w-11 items-center ju
 </style>
 
 <script>
+    import { t } from "../i18n";
     const button = document.querySelector<HTMLButtonElement>("[data-copy-account]");
     if (button) {
         const container = button.parentElement!;
@@ -54,13 +66,16 @@ const socialButton = "social-button glass-surface flex h-11 w-11 items-center ju
         const fallback = container.querySelector("label")!;
         const input = fallback.querySelector("input")!;
         let timer: number | undefined;
+        document.addEventListener("iamwle:languagechange", () => {
+            if (status.textContent) status.textContent = t("contact.copied");
+        });
 
         button.addEventListener("click", async () => {
             clearTimeout(timer);
             status.textContent = "";
             try {
                 await navigator.clipboard.writeText(button.dataset.copyAccount!);
-                status.textContent = "微信号已复制";
+                status.textContent = t("contact.copied");
                 timer = window.setTimeout(() => { status.textContent = ""; }, 1800);
             } catch {
                 fallback.hidden = false;

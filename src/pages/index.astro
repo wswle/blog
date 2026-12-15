@@ -1,4 +1,6 @@
 ---
+import Label from "../components/Label.astro";
+import { translatedAttribute } from "../i18n";
 import Background from "../components/Background.astro";
 import PageHead from "../components/PageHead.astro";
 import { siteConfig } from "../config/site";
@@ -30,10 +32,10 @@ import { siteConfig } from "../config/site";
             <a
                 href="/homepage/"
                 class="enter-button inline-flex min-h-11 items-center justify-center rounded-lg border border-white/30 bg-transparent px-6 py-2 text-button-base font-medium text-white opacity-0 transition-all duration-300 hover:-translate-y-0.5 hover:border-white/60 hover:bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:px-7 sm:py-2.5 sm:text-button-sm md:px-8 md:py-3 md:text-button-md"
-                aria-label={"进入 " + siteConfig.author + " 首页"}
+                {...translatedAttribute("aria-label", "welcome.enterLabel", { author: siteConfig.author })}
                 style="animation: fadeIn 2s ease-out 0.6s forwards"
             >
-                进入首页
+                <Label id="welcome.enter" />
             </a>
 
             <div

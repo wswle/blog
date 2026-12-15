@@ -1,6 +1,6 @@
 export const sidebar = {
     location: "CHINA",
     role: "ROOKIE",
-    interests: ["网格", "游戏", "学习", "网页", "分享", "资源", "前端", "躺平"],
+    interests: ["interest.grid", "interest.games", "interest.learning", "interest.web", "interest.sharing", "interest.resources", "interest.frontend", "interest.relax"],
     recentPosts: 3,
 };

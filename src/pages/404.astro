@@ -1,16 +1,16 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { siteConfig } from "../config/site";
+import Label from "../components/Label.astro";
 ---
 
-<Layout title={`页面未找到 | ${siteConfig.author}`} noindex>
+<Layout titleKey="error.title" noindex>
     <section slot="content" class="rounded-[28px] border border-white/10 bg-zinc-950/80 p-8 text-center shadow-xl sm:p-12">
         <p class="text-7xl text-pink-300">404</p>
-        <h1 class="mt-4 text-3xl">找不到这个页面</h1>
-        <p class="mt-4 text-zinc-300">链接可能已更改，可以从首页或博客继续浏览。</p>
+        <h1 class="mt-4 text-3xl"><Label id="error.heading" /></h1>
+        <p class="mt-4 text-zinc-300"><Label id="error.hint" /></p>
         <div class="mt-8 flex flex-wrap justify-center gap-4">
-            <a class="rounded-xl bg-pink-200 px-5 py-3 text-zinc-950 hover:bg-pink-100" href="/homepage/">返回首页</a>
-            <a class="rounded-xl border border-white/30 px-5 py-3 hover:border-pink-300" href="/blog/">浏览博客</a>
+            <a class="rounded-xl bg-pink-200 px-5 py-3 text-zinc-950 hover:bg-pink-100" href="/homepage/"><Label id="nav.back" /></a>
+            <a class="rounded-xl border border-white/30 px-5 py-3 hover:border-pink-300" href="/blog/"><Label id="nav.read" /></a>
         </div>
     </section>
 </Layout>

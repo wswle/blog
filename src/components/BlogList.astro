@@ -1,5 +1,7 @@
 ---
-import { getPosts, formatDate } from "../utils/blog";
+import PostDate from "./PostDate.astro";
+import Label from "./Label.astro";
+import { getPosts } from "../utils/blog";
 import PostTags from "./PostTags.astro";
 
 const posts = await getPosts();
@@ -8,14 +10,14 @@ const posts = await getPosts();
 <section class="mt-4" aria-labelledby="blog-list-heading">
     <div class="mb-4 rounded-xl bg-zinc-900 p-3 text-center">
         <h3 id="blog-list-heading" class="text-sm font-bold text-gray-300">
-            博客文章 · {posts.length}
+            <Label id="home.posts" /> · {posts.length}
         </h3>
-        <a href="/blog/" class="mt-2 inline-block text-xs text-pink-200 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-300">查看全部文章 →</a>
+        <a href="/blog/" class="mt-2 inline-block text-xs text-pink-200 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-300"><Label id="blog.viewAll" /> →</a>
     </div>
 
     {posts.length ? (
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {posts.map((post) => (
+            {posts.slice(0, 6).map((post) => (
                 <article class="flex flex-col overflow-hidden rounded-xl border border-white/10 bg-zinc-950/80 transition hover:-translate-y-1 hover:border-pink-400/40">
                     {post.data.heroImage && (
                         <img
@@ -26,15 +28,13 @@ const posts = await getPosts();
                         />
                     )}
                     <div class="flex flex-1 flex-col p-5">
-                        <time class="text-xs text-zinc-400" datetime={post.data.pubDate.toISOString()}>
-                            {formatDate(post.data.pubDate)}
-                        </time>
-                        <h4 class="mt-2 text-lg font-bold text-white">
+                        <PostDate class="text-xs text-zinc-400" date={post.data.pubDate} />
+                        <h4 lang="zh-CN" class="mt-2 text-lg font-bold text-white">
                             <a class="rounded-sm hover:text-pink-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-300" href={`/blog/${post.slug}/`}>
                                 {post.data.title}
                             </a>
                         </h4>
-                        <p class="mt-2 line-clamp-3 font-body text-sm leading-6 text-zinc-300">
+                        <p lang="zh-CN" class="mt-2 line-clamp-3 font-body text-sm leading-6 text-zinc-300">
                             {post.data.description}
                         </p>
                         <div class="mt-auto flex flex-wrap gap-2 pt-4">
@@ -46,7 +46,7 @@ const posts = await getPosts();
         </div>
     ) : (
         <p class="rounded-xl border border-dashed border-white/20 bg-zinc-950/75 p-5 text-center text-sm leading-6 text-zinc-200 sm:p-8">
-            还没有发布文章。将 Markdown 文件放入 <code>src/content/blog/</code> 即可开始写作。
+            <Label id="blog.none" />
         </p>
     )}
 </section>

@@ -12,7 +12,7 @@ export default defineConfig({
     integrations: [
         siteAssets,
         mdx(),
-        tailwind(),
+        tailwind({ applyBaseStyles: false }),
         sitemap({ filter: page => !/\/404(?:\.html|\/)?$/.test(page) }),
     ],
 });

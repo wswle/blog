@@ -1,4 +1,6 @@
 ---
+import Label from "./Label.astro";
+import { tagKey } from "../i18n";
 import { tagUrl } from "../utils/blog";
 interface Props { tags: string[] }
 const { tags } = Astro.props;
@@ -6,6 +8,6 @@ const { tags } = Astro.props;
 
 {tags.map(tag => (
     <a href={tagUrl(tag)} class="inline-flex min-h-8 items-center rounded-full bg-white/10 px-3 py-1 text-xs text-zinc-200 transition hover:bg-pink-300/20 hover:text-pink-200">
-        {tag}
+        <Label id={tagKey(tag)} />
     </a>
 ))}

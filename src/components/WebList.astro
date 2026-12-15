@@ -1,39 +1,43 @@
 ---
+import Label from "./Label.astro";
+import { searchTerms, translatedAttribute } from "../i18n";
 import { sites } from "../config/websites";
 import { faMagnifyingGlass, faArrowUpRightFromSquare } from "@fortawesome/free-solid-svg-icons";
 import Icon from "./Icon.astro";
 
-const categories = ["全部", ...new Set(sites.map((site) => site.category))];
+const categories = ["filter.all", ...new Set(sites.map((site) => site.category))];
 ---
 
 <section id="web-collection" class="mt-4 scroll-mt-6" aria-labelledby="web-collection-title">
     <div class="mb-4 flex flex-col gap-4 rounded-2xl border border-white/10 bg-zinc-950/75 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div>
-            <h3 id="web-collection-title" class="text-lg font-bold text-white sm:text-xl">常用网站收纳</h3>
-            <p class="mt-1 font-body text-sm text-zinc-300">按类别浏览，或搜索名称、域名和用途。</p>
+            <h3 id="web-collection-title" class="text-lg font-bold text-white sm:text-xl"><Label id="web.title" /></h3>
+            <p class="mt-1 font-body text-sm text-zinc-300"><Label id="web.hint" /></p>
         </div>
-        <label class="relative block w-full sm:max-w-xs">
-            <span class="sr-only">搜索常用网站</span>
+        <div class="relative w-full sm:max-w-xs">
+            <label for="site-search" class="sr-only"><Label id="web.search" /></label>
             <Icon icon={faMagnifyingGlass} class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-zinc-500" />
-            <input id="site-search" type="search" placeholder="搜索网站…" autocomplete="off" class="min-h-11 w-full rounded-xl border border-white/10 bg-black/35 py-2 pl-9 pr-3 text-sm text-white placeholder:text-zinc-500 focus:border-pink-300/60 focus:outline-none focus:ring-2 focus:ring-pink-300/20" />
-        </label>
+            <input id="site-search" type="search" {...translatedAttribute("placeholder", "web.placeholder")} autocomplete="off" class="min-h-11 w-full rounded-xl border border-white/10 bg-black/35 py-2 pl-9 pr-11 text-sm text-white placeholder:text-zinc-500 focus:border-pink-300/60 focus:outline-none focus:ring-2 focus:ring-pink-300/20 [&::-webkit-search-cancel-button]:hidden" />
+            <button id="clear-site-query" type="button" hidden {...translatedAttribute("aria-label", "web.clear")} class="absolute inset-y-0 right-0 w-11 rounded-xl font-body text-xl text-zinc-300 hover:text-pink-200">×</button>
+        </div>
     </div>
 
-    <div class="mb-4 flex flex-wrap gap-2" role="group" aria-label="按类别筛选网站">
+    <div class="mb-4 flex flex-wrap gap-2" role="group" {...translatedAttribute("aria-label", "web.filter")}>
         {categories.map((category, index) => (
             <button
                 type="button"
                 data-site-filter={category}
+                data-original-category={searchTerms(category)[0]}
                 aria-pressed={index === 0 ? "true" : "false"}
                 class="min-h-10 rounded-full border border-white/10 bg-zinc-950/60 px-4 py-2 text-sm text-zinc-200 transition hover:border-white/25 aria-pressed:border-pink-200/70 aria-pressed:bg-zinc-950/85 aria-pressed:text-pink-200"
             >
-                {category}
+                <Label id={category} />
                 {index === 0 && <span class="ml-1 text-xs text-zinc-400">{sites.length}</span>}
             </button>
         ))}
     </div>
 
-    <p id="site-result-count" class="mb-3 inline-block rounded-full bg-zinc-950/75 px-3 py-1.5 text-xs text-zinc-200" aria-live="polite">{sites.length} 个网站</p>
+    <p id="site-result-count" class="mb-3 inline-block rounded-full bg-zinc-950/75 px-3 py-1.5 text-xs text-zinc-200" aria-live="polite"><Label id="web.count" values={{ count: sites.length }} /></p>
 
     <div id="site-list" class="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
         {sites.map((site) => (
@@ -43,34 +47,38 @@ const categories = ["全部", ...new Set(sites.map((site) => site.category))];
                 rel="noopener noreferrer"
                 data-site-card
                 data-category={site.category}
-                data-search={`${site.name} ${new URL(site.url).hostname} ${site.description} ${site.category}`.toLocaleLowerCase()}
+                data-search={[site.name, site.description, site.category, new URL(site.url).hostname].flatMap(searchTerms).join(" ").toLowerCase()}
                 class="group flex min-w-0 items-start gap-4 rounded-2xl border border-white/10 bg-zinc-950/80 p-4 transition hover:-translate-y-0.5 hover:border-pink-300/35 hover:bg-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-300 sm:p-5"
             >
                 <span class={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${site.tone} text-sm font-bold tracking-wide text-white shadow-lg`} aria-hidden="true">
-                    {site.mark}
+                    <Label id={site.mark} />
                 </span>
-                <span class="min-w-0 flex-1">
+                <span data-site-text class="min-w-0 flex-1">
                     <span class="flex items-center gap-2">
-                        <span class="truncate font-semibold text-white group-hover:text-pink-200">{site.name}</span>
+                        <span class="truncate font-semibold text-white group-hover:text-pink-200"><Label id={site.name} /></span>
                         <Icon icon={faArrowUpRightFromSquare} class="shrink-0 text-[10px] text-zinc-500" />
                     </span>
-                    <span class="mt-1 block font-body text-sm leading-6 text-zinc-300">{site.description}</span>
-                    <span class="mt-3 inline-flex rounded-full bg-white/10 px-2.5 py-1 text-xs text-zinc-300">{site.category}</span>
+                    <span class="mt-1 block font-body text-sm leading-6 text-zinc-300"><Label id={site.description} /></span>
+                    <span data-match-detail hidden class="mt-1 block font-body text-xs text-zinc-400 [overflow-wrap:anywhere] [&[hidden]]:hidden"></span>
+                    <span class="mt-3 inline-flex rounded-full bg-white/10 px-2.5 py-1 text-xs text-zinc-300"><Label id={site.category} /></span>
                 </span>
             </a>
         ))}
     </div>
 
     <p id="site-empty-state" class="hidden rounded-xl border border-dashed border-white/20 bg-zinc-950/75 p-6 text-center text-sm text-zinc-300" role="status">
-        没有找到匹配的网站。
-        <button id="clear-sites" type="button" class="ml-2 min-h-10 text-pink-200 underline underline-offset-4">清除筛选</button>
+        <Label id="web.none" />
+        <button id="clear-sites" type="button" class="ml-2 min-h-10 text-pink-200 underline underline-offset-4"><Label id="filter.clear" /></button>
     </p>
 </section>
 
 <script>
+    import { locale, t } from "../i18n";
+
     const filters = [...document.querySelectorAll<HTMLButtonElement>("[data-site-filter]")];
-    const cards = [...document.querySelectorAll<HTMLElement>("[data-site-card]")];
+    const cards = [...document.querySelectorAll<HTMLAnchorElement>("[data-site-card]")];
     const search = document.querySelector<HTMLInputElement>("#site-search")!;
+    const clearQuery = document.querySelector<HTMLButtonElement>("#clear-site-query")!;
     const count = document.getElementById("site-result-count")!;
     const empty = document.getElementById("site-empty-state")!;
     const storageKey = "iamwle:website-category";
@@ -78,13 +86,61 @@ const categories = ["全部", ...new Set(sites.map((site) => site.category))];
     let selected = all;
     try {
         const saved = localStorage.getItem(storageKey);
-        if (saved && filters.some(button => button.dataset.siteFilter === saved)) selected = saved;
+        const match = filters.find(button => button.dataset.siteFilter === saved || button.dataset.originalCategory === saved);
+        selected = match?.dataset.siteFilter ?? all;
     } catch {
         // 隐私模式下只保留当前页的选择。
     }
 
+    function highlight(card: HTMLAnchorElement, query: string) {
+        const content = card.querySelector<HTMLElement>("[data-site-text]")!;
+        const detail = content.querySelector<HTMLElement>("[data-match-detail]")!;
+        detail.hidden = true;
+        detail.replaceChildren();
+        if (!query) return;
+
+        // 只替换匹配的文本节点，保留链接、图标和双语标签的结构。
+        const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+        const matches: Text[] = [];
+        let alternate = "";
+        while (walker.nextNode()) {
+            const node = walker.currentNode as Text;
+            if (!node.data.toLowerCase().includes(query)) continue;
+            const lang = node.parentElement?.dataset.ui;
+            if (!lang || lang === locale()) matches.push(node);
+            else alternate ||= node.data;
+        }
+        // 命中另一种语言或域名时，让用户也能看见匹配的原因。
+        if (!matches.length && (alternate || card.hostname.includes(query))) {
+            const text = document.createTextNode(alternate || card.hostname);
+            detail.append(text);
+            detail.hidden = false;
+            matches.push(text);
+        }
+        for (const node of matches) {
+            const lower = node.data.toLowerCase();
+            const result = document.createDocumentFragment();
+            let start = 0;
+            for (let i = lower.indexOf(query); i !== -1; i = lower.indexOf(query, start)) {
+                const mark = document.createElement("mark");
+                mark.className = "rounded-sm bg-pink-200 text-zinc-950";
+                mark.textContent = node.data.slice(i, i + query.length);
+                result.append(node.data.slice(start, i), mark);
+                start = i + query.length;
+            }
+            result.append(node.data.slice(start));
+            node.replaceWith(result);
+        }
+    }
+
     function renderSites() {
-        const query = search.value.trim().toLocaleLowerCase();
+        const query = search.value.trim().toLowerCase();
+        clearQuery.hidden = !search.value;
+        for (const mark of document.querySelectorAll("#site-list mark")) {
+            const parent = mark.parentNode!;
+            mark.replaceWith(mark.textContent ?? "");
+            parent.normalize();
+        }
         let visible = 0;
         for (const button of filters) {
             button.setAttribute("aria-pressed", String(button.dataset.siteFilter === selected));
@@ -93,9 +149,12 @@ const categories = ["全部", ...new Set(sites.map((site) => site.category))];
             const matches = (selected === all || card.dataset.category === selected)
                 && (card.dataset.search ?? "").includes(query);
             card.classList.toggle("hidden", !matches);
-            if (matches) visible++;
+            if (matches) {
+                highlight(card, query);
+                visible++;
+            }
         }
-        count.textContent = visible + " 个网站";
+        count.textContent = t(visible === 1 ? "web.single" : "web.count", { count: visible });
         empty.classList.toggle("hidden", visible !== 0);
     }
 
@@ -110,11 +169,23 @@ const categories = ["全部", ...new Set(sites.map((site) => site.category))];
     }
 
     filters.forEach(button => button.addEventListener("click", () => choose(button.dataset.siteFilter!)));
+    function clearSearch() {
+        search.value = "";
+        renderSites();
+        search.focus();
+    }
+    clearQuery.addEventListener("click", clearSearch);
+    search.addEventListener("keydown", event => {
+        if (event.key !== "Escape" || event.isComposing || !search.value) return;
+        event.preventDefault();
+        clearSearch();
+    });
     document.getElementById("clear-sites")?.addEventListener("click", () => {
         search.value = "";
         choose(all);
         search.focus();
     });
+    document.addEventListener("iamwle:languagechange", renderSites);
     search.addEventListener("input", renderSites);
     renderSites();
 </script>
