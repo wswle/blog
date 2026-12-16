@@ -19,7 +19,7 @@ const {
     descriptionKey = Astro.props.description ? undefined : "site.description",
     title = titleKey ? t(titleKey, { author: siteConfig.author }) : siteConfig.title,
     description = descriptionKey ? t(descriptionKey, { author: siteConfig.author }) : siteConfig.description,
-    image = "/images/BG.jpg",
+    image = "/og/default.jpg",
     published, updated, noindex,
 } = Astro.props;
 const english = (key?: Key) => key ? t(key, { author: siteConfig.author }, "en") : undefined;

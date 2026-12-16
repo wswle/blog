@@ -1,4 +1,4 @@
-import { locale, storageKey, type Locale } from "./index";
+import { locale, storageKey, type Locale } from "./runtime";
 
 const buttons = document.querySelectorAll<HTMLButtonElement>("#language-switch button");
 // 只更新带标记的文本和属性，保留输入、焦点、滚动及页面组件状态。
@@ -6,7 +6,7 @@ const updates: ((english: boolean) => void)[] = [];
 for (const attr of ["text", "aria-label", "title", "placeholder", "alt", "content"]) {
     const marker = "data-en-" + attr;
     for (const node of document.querySelectorAll<HTMLElement>(`[${marker}]`)) {
-            const original = (attr === "text" ? node.dataset.zhText : node.getAttribute(attr)) ?? "";
+        const original = (attr === "text" ? node.dataset.zhText : node.getAttribute(attr)) ?? "";
         const translation = node.getAttribute(marker)!;
         updates.push(english => {
             const value = english ? translation : original;

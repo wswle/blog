@@ -1,14 +1,23 @@
 ---
 import Label from "./Label.astro";
-import { searchTerms, translatedAttribute } from "../i18n";
+import { clientMessages, searchTerms, translatedAttribute } from "../i18n";
+import { compactFilters } from "../i18n/en";
 import { sites } from "../config/websites";
 import { faMagnifyingGlass, faArrowUpRightFromSquare } from "@fortawesome/free-solid-svg-icons";
 import Icon from "./Icon.astro";
 
-const categories = ["filter.all", ...new Set(sites.map((site) => site.category))];
+const categories = ["filter.all", ...new Set(sites.map((site) => site.category))] as const;
+const [extWidth, extHeight, , , extPath] = faArrowUpRightFromSquare.icon;
+const messages = clientMessages(["web.single", "web.count"]);
 ---
 
-<section id="web-collection" class="mt-4 scroll-mt-6" aria-labelledby="web-collection-title">
+<section id="web-collection" data-messages={messages} class="mt-4 scroll-mt-6" aria-labelledby="web-collection-title">
+    <svg aria-hidden="true" focusable="false" class="pointer-events-none absolute h-0 w-0 overflow-hidden">
+        <symbol id="icon-external-link" viewBox={`0 0 ${extWidth} ${extHeight}`}>
+            {(Array.isArray(extPath) ? extPath : [extPath]).map(d => <path d={d} />)}
+        </symbol>
+    </svg>
+
     <div class="mb-4 flex flex-col gap-4 rounded-2xl border border-white/10 bg-zinc-950/75 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div>
             <h3 id="web-collection-title" class="text-lg font-bold text-white sm:text-xl"><Label id="web.title" /></h3>
@@ -16,22 +25,28 @@ const categories = ["filter.all", ...new Set(sites.map((site) => site.category))
         </div>
         <div class="relative w-full sm:max-w-xs">
             <label for="site-search" class="sr-only"><Label id="web.search" /></label>
-            <Icon icon={faMagnifyingGlass} class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-zinc-500" />
-            <input id="site-search" type="search" {...translatedAttribute("placeholder", "web.placeholder")} autocomplete="off" class="min-h-11 w-full rounded-xl border border-white/10 bg-black/35 py-2 pl-9 pr-11 text-sm text-white placeholder:text-zinc-500 focus:border-pink-300/60 focus:outline-none focus:ring-2 focus:ring-pink-300/20 [&::-webkit-search-cancel-button]:hidden" />
+            <Icon icon={faMagnifyingGlass} class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-zinc-400" />
+            <input id="site-search" type="search" {...translatedAttribute("placeholder", "web.placeholder")} autocomplete="off" class="min-h-11 w-full rounded-xl border border-white/15 bg-black/40 py-2 pl-9 pr-11 text-sm text-white placeholder:text-zinc-400 focus:border-pink-300/60 focus:outline-none focus:ring-2 focus:ring-pink-300/20 [&::-webkit-search-cancel-button]:hidden" />
             <button id="clear-site-query" type="button" hidden {...translatedAttribute("aria-label", "web.clear")} class="absolute inset-y-0 right-0 w-11 rounded-xl font-body text-xl text-zinc-300 hover:text-pink-200">×</button>
         </div>
     </div>
 
-    <div class="mb-4 flex flex-wrap gap-2" role="group" {...translatedAttribute("aria-label", "web.filter")}>
+    <div class="site-filters mb-4 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap" role="group" {...translatedAttribute("aria-label", "web.filter")}>
         {categories.map((category, index) => (
             <button
                 type="button"
                 data-site-filter={category}
                 data-original-category={searchTerms(category)[0]}
+                {...compactFilters[category] && translatedAttribute("title", category)}
                 aria-pressed={index === 0 ? "true" : "false"}
-                class="min-h-10 rounded-full border border-white/10 bg-zinc-950/60 px-4 py-2 text-sm text-zinc-200 transition hover:border-white/25 aria-pressed:border-pink-200/70 aria-pressed:bg-zinc-950/85 aria-pressed:text-pink-200"
+                class="filter-pill sm:min-w-max"
             >
-                <Label id={category} />
+                {compactFilters[category] ? (
+                    <>
+                        <span class="max-sm:[&:lang(en)]:hidden"><Label id={category} /></span>
+                        <span data-ui="en" class="sm:hidden">{compactFilters[category]}</span>
+                    </>
+                ) : <Label id={category} />}
                 {index === 0 && <span class="ml-1 text-xs text-zinc-400">{sites.length}</span>}
             </button>
         ))}
@@ -47,20 +62,24 @@ const categories = ["filter.all", ...new Set(sites.map((site) => site.category))
                 rel="noopener noreferrer"
                 data-site-card
                 data-category={site.category}
-                data-search={[site.name, site.description, site.category, new URL(site.url).hostname].flatMap(searchTerms).join(" ").toLowerCase()}
-                class="group flex min-w-0 items-start gap-4 rounded-2xl border border-white/10 bg-zinc-950/80 p-4 transition hover:-translate-y-0.5 hover:border-pink-300/35 hover:bg-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-300 sm:p-5"
+                data-search={[site.name, site.description, site.category, new URL(site.url).hostname].flatMap(searchTerms).join("\n").toLowerCase()}
+                class="group flex min-w-0 items-start gap-3 rounded-2xl border border-white/15 bg-zinc-950/80 p-3.5 transition hover:-translate-y-0.5 hover:border-pink-300/40 hover:bg-zinc-900/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-300 sm:p-4"
             >
-                <span class={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${site.tone} text-sm font-bold tracking-wide text-white shadow-lg`} aria-hidden="true">
+                <span class={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${site.tone} text-xs font-bold tracking-wide text-white shadow-lg`} aria-hidden="true">
                     <Label id={site.mark} />
                 </span>
                 <span data-site-text class="min-w-0 flex-1">
-                    <span class="flex items-center gap-2">
-                        <span class="truncate font-semibold text-white group-hover:text-pink-200"><Label id={site.name} /></span>
-                        <Icon icon={faArrowUpRightFromSquare} class="shrink-0 text-[10px] text-zinc-500" />
+                    <span class="flex items-center justify-between gap-2">
+                        <span class="flex min-w-0 items-center gap-1.5">
+                            <span data-site-name class="truncate text-sm font-semibold text-white group-hover:text-pink-200 sm:text-base"><Label id={site.name} /></span>
+                            <svg class="inline-block shrink-0 text-[10px] text-zinc-400 transition group-hover:text-pink-200" width={`${extWidth / extHeight}em`} height="1em" fill="currentColor" aria-hidden="true" focusable="false">
+                                <use href="#icon-external-link" />
+                            </svg>
+                        </span>
+                        <span data-site-badge class="inline-flex shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[11px] leading-4 text-zinc-300"><Label id={site.category} /></span>
                     </span>
-                    <span class="mt-1 block font-body text-sm leading-6 text-zinc-300"><Label id={site.description} /></span>
+                    <span class="mt-1 line-clamp-2 font-body text-xs leading-5 text-zinc-300 has-[mark]:line-clamp-none sm:text-sm"><Label id={site.description} /></span>
                     <span data-match-detail hidden class="mt-1 block font-body text-xs text-zinc-400 [overflow-wrap:anywhere] [&[hidden]]:hidden"></span>
-                    <span class="mt-3 inline-flex rounded-full bg-white/10 px-2.5 py-1 text-xs text-zinc-300"><Label id={site.category} /></span>
                 </span>
             </a>
         ))}
@@ -72,11 +91,39 @@ const categories = ["filter.all", ...new Set(sites.map((site) => site.category))
     </p>
 </section>
 
-<script>
-    import { locale, t } from "../i18n";
+<style>
+    .site-filters { container-type: inline-size; }
 
+    /* 中等宽度每行最多五项，剩余空间由本行按钮均分。手机端使用三列网格。 */
+    [data-site-filter] { flex: 1 0 18%; }
+
+    /* 侧栏会改变可用宽度，按分类区本身的宽度决定何时能放下一整行。 */
+    @container (min-width: 45rem) {
+        [data-site-filter]:lang(zh) { flex-basis: 0; }
+    }
+    @container (min-width: 62rem) {
+        [data-site-filter]:lang(en) { flex-basis: auto; }
+    }
+</style>
+
+<script>
+    import { createClientTranslator, locale } from "../i18n/runtime";
+
+    const section = document.getElementById("web-collection");
+    const t = createClientTranslator<"web.single" | "web.count">(section);
     const filters = [...document.querySelectorAll<HTMLButtonElement>("[data-site-filter]")];
-    const cards = [...document.querySelectorAll<HTMLAnchorElement>("[data-site-card]")];
+    const cards = [...document.querySelectorAll<HTMLAnchorElement>("[data-site-card]")].map(card => {
+        const content = card.querySelector<HTMLElement>("[data-site-text]")!;
+        return {
+            card,
+            content,
+            detail: content.querySelector<HTMLElement>("[data-match-detail]")!,
+            category: card.dataset.category ?? "",
+            searchText: card.dataset.search ?? "",
+            hostname: card.hostname,
+        };
+    });
+    const list = document.getElementById("site-list")!;
     const search = document.querySelector<HTMLInputElement>("#site-search")!;
     const clearQuery = document.querySelector<HTMLButtonElement>("#clear-site-query")!;
     const count = document.getElementById("site-result-count")!;
@@ -84,6 +131,7 @@ const categories = ["filter.all", ...new Set(sites.map((site) => site.category))
     const storageKey = "iamwle:website-category";
     const all = filters[0].dataset.siteFilter!;
     let selected = all;
+    let hasHighlights = false;
     try {
         const saved = localStorage.getItem(storageKey);
         const match = filters.find(button => button.dataset.siteFilter === saved || button.dataset.originalCategory === saved);
@@ -92,29 +140,43 @@ const categories = ["filter.all", ...new Set(sites.map((site) => site.category))
         // 隐私模式下只保留当前页的选择。
     }
 
-    function highlight(card: HTMLAnchorElement, query: string) {
-        const content = card.querySelector<HTMLElement>("[data-site-text]")!;
-        const detail = content.querySelector<HTMLElement>("[data-match-detail]")!;
-        detail.hidden = true;
-        detail.replaceChildren();
-        if (!query) return;
+    type SiteCard = typeof cards[number];
 
+    function clearHighlights() {
+        for (const mark of list.querySelectorAll("mark")) {
+            const parent = mark.parentNode!;
+            mark.replaceWith(mark.textContent ?? "");
+            parent.normalize();
+        }
+        for (const item of cards) {
+            if (!item.detail.hidden) {
+                item.detail.hidden = true;
+                item.detail.replaceChildren();
+            }
+        }
+        hasHighlights = false;
+    }
+
+    function highlight(item: SiteCard, query: string, currentLocale: string) {
         // 只替换匹配的文本节点，保留链接、图标和双语标签的结构。
-        const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+        const walker = document.createTreeWalker(item.content, NodeFilter.SHOW_TEXT);
         const matches: Text[] = [];
         let alternate = "";
         while (walker.nextNode()) {
             const node = walker.currentNode as Text;
             if (!node.data.toLowerCase().includes(query)) continue;
             const lang = node.parentElement?.dataset.ui;
-            if (!lang || lang === locale()) matches.push(node);
-            else alternate ||= node.data;
+            if (lang && lang !== currentLocale) {
+                alternate ||= node.data;
+                continue;
+            }
+            matches.push(node);
         }
         // 命中另一种语言或域名时，让用户也能看见匹配的原因。
-        if (!matches.length && (alternate || card.hostname.includes(query))) {
-            const text = document.createTextNode(alternate || card.hostname);
-            detail.append(text);
-            detail.hidden = false;
+        if (!matches.length && (alternate || item.hostname.includes(query))) {
+            const text = document.createTextNode(alternate || item.hostname);
+            item.detail.append(text);
+            item.detail.hidden = false;
             matches.push(text);
         }
         for (const node of matches) {
@@ -131,26 +193,25 @@ const categories = ["filter.all", ...new Set(sites.map((site) => site.category))
             result.append(node.data.slice(start));
             node.replaceWith(result);
         }
+        if (matches.length) hasHighlights = true;
     }
 
     function renderSites() {
         const query = search.value.trim().toLowerCase();
         clearQuery.hidden = !search.value;
-        for (const mark of document.querySelectorAll("#site-list mark")) {
-            const parent = mark.parentNode!;
-            mark.replaceWith(mark.textContent ?? "");
-            parent.normalize();
-        }
+        if (hasHighlights) clearHighlights();
+        const currentLocale = locale();
         let visible = 0;
+        list.toggleAttribute("data-filtered", selected !== all);
         for (const button of filters) {
             button.setAttribute("aria-pressed", String(button.dataset.siteFilter === selected));
         }
-        for (const card of cards) {
-            const matches = (selected === all || card.dataset.category === selected)
-                && (card.dataset.search ?? "").includes(query);
-            card.classList.toggle("hidden", !matches);
+        for (const item of cards) {
+            const matches = (selected === all || item.category === selected)
+                && (!query || item.searchText.includes(query));
+            item.card.classList.toggle("hidden", !matches);
             if (matches) {
-                highlight(card, query);
+                if (query) highlight(item, query, currentLocale);
                 visible++;
             }
         }

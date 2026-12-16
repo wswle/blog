@@ -86,3 +86,24 @@ const recent = (await getPosts()).slice(0, sidebar.recentPosts);
         .side-card a span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     }
 </style>
+
+<script>
+    const sidebar = document.getElementById("sidebar");
+    const profile = document.getElementById("profile-card");
+    const chart = document.getElementById("contribution-chart");
+    if (sidebar && profile && chart) {
+        // 保持资料卡与贡献图底部对齐。sticky 的范围止于内容区，自动避开页脚。
+        const alignSidebar = () => {
+            if (getComputedStyle(sidebar).position !== "sticky") return;
+            const chartBottom = chart.getBoundingClientRect().bottom + window.scrollY;
+            const top = chartBottom - profile.getBoundingClientRect().height;
+            const limit = window.innerHeight - sidebar.offsetHeight - 12;
+            sidebar.style.setProperty("--sidebar-top", Math.min(top, limit) + "px");
+        };
+        const observer = new ResizeObserver(alignSidebar);
+        observer.observe(chart.closest("header")!);
+        observer.observe(sidebar);
+        window.addEventListener("resize", alignSidebar);
+        alignSidebar();
+    }
+</script>

@@ -31,23 +31,43 @@ const hasSidebar = Astro.slots.has("sidebar");
         ]}>
             <header class:list={["relative min-w-0", hasSidebar && "xl:col-start-2"]}>
                 <nav class:list={["flex flex-wrap items-center justify-end gap-1 min-[375px]:gap-2 sm:gap-3", hasSidebar && "mb-4 xl:absolute xl:right-0 xl:top-2 xl:z-10"]} {...translatedAttribute("aria-label", "nav.main")}>
-                    {navLinks.map(link => (
-                        <a href={link.href} aria-current={Astro.url.pathname === link.href ? "page" : undefined}
-                            class="glass-surface inline-flex min-h-10 items-center rounded-full px-1.5 text-sm text-white transition-colors hover:border-white/60 aria-[current=page]:border-pink-300/80 aria-[current=page]:text-pink-200 min-[375px]:px-2.5 sm:px-4">
-                            <Label id={link.text} />
-                        </a>
-                    ))}
+                    {navLinks.map(link => {
+                        const isExact = Astro.url.pathname === link.href;
+                        const isSection = !isExact && link.href !== "/" && Astro.url.pathname.startsWith(link.href);
+                        return (
+                            <a href={link.href} aria-current={isExact ? "page" : isSection ? "location" : undefined}
+                                class:list={[
+                                    "glass-surface inline-flex min-h-10 items-center rounded-full px-1.5 text-sm transition-colors hover:border-white/60 min-[375px]:px-2.5 sm:px-4",
+                                    (isExact || isSection) ? "border-pink-300/80 text-pink-200" : "text-white",
+                                ]}>
+                                <Label id={link.text} />
+                            </a>
+                        );
+                    })}
                     <LanguageSwitch />
                 </nav>
                 <slot name="intro" />
             </header>
             {hasSidebar && (
                 <aside id="sidebar" class="min-w-0 self-start xl:col-start-1 xl:row-start-1 xl:row-end-3 xl:sticky xl:top-[var(--sidebar-top,1rem)]">
-                    <button type="button" id="sidebar-toggle" class="hidden min-h-11 w-full items-center justify-between rounded-xl bg-zinc-900 px-4 text-sm xl:hidden"
-                        aria-controls="sidebar-content" aria-expanded="false">
+                    <button type="button" id="sidebar-toggle" class="peer hidden min-h-11 w-full items-center justify-between rounded-xl bg-zinc-900 px-4 text-sm xl:hidden"
+                        aria-controls="sidebar-content">
                         <Label id="sidebar.toggle" /> <span aria-hidden="true">＋</span>
                     </button>
-                    <div id="sidebar-content" class="mt-3 flex flex-col gap-4 xl:mt-0 xl:[@media(max-height:850px)]:gap-2">
+                    <!-- 在面板解析前就绑定折叠按钮。禁用脚本时保留完整内容。 -->
+                    <script is:inline>
+                        {
+                            const toggle = document.getElementById("sidebar-toggle");
+                            toggle.setAttribute("aria-expanded", "false");
+                            toggle.classList.replace("hidden", "flex");
+                            toggle.addEventListener("click", () => {
+                                const open = toggle.getAttribute("aria-expanded") !== "true";
+                                toggle.setAttribute("aria-expanded", String(open));
+                                toggle.querySelector("[aria-hidden]").textContent = open ? "−" : "＋";
+                            });
+                        }
+                    </script>
+                    <div id="sidebar-content" class="mt-3 flex flex-col gap-4 max-xl:peer-aria-[expanded=false]:hidden xl:mt-0 xl:[@media(max-height:850px)]:gap-2">
                         <slot name="sidebar" />
                     </div>
                 </aside>
@@ -60,37 +80,3 @@ const hasSidebar = Astro.slots.has("sidebar");
         <FooterSection />
     </body>
 </html>
-
-<script>
-    const sidebar = document.getElementById("sidebar");
-    const profile = document.getElementById("profile-card");
-    const chart = document.getElementById("contribution-chart");
-    if (sidebar && profile && chart) {
-        // 保持资料卡与贡献图底部对齐。sticky 的范围止于内容区，自动避开页脚。
-        const alignSidebar = () => {
-            if (getComputedStyle(sidebar).position !== "sticky") return;
-            const chartBottom = chart.getBoundingClientRect().bottom + window.scrollY;
-            const top = chartBottom - profile.getBoundingClientRect().height;
-            const limit = window.innerHeight - sidebar.offsetHeight - 12;
-            sidebar.style.setProperty("--sidebar-top", Math.min(top, limit) + "px");
-        };
-        const observer = new ResizeObserver(alignSidebar);
-        observer.observe(chart.closest("header")!);
-        observer.observe(sidebar);
-        window.addEventListener("resize", alignSidebar);
-        alignSidebar();
-    }
-
-    const toggle = document.querySelector<HTMLButtonElement>("#sidebar-toggle");
-    const panel = document.querySelector<HTMLElement>("#sidebar-content");
-    if (toggle && panel) {
-        toggle.classList.replace("hidden", "flex");
-        panel.classList.add("max-xl:hidden");
-        toggle.addEventListener("click", () => {
-            const open = toggle.getAttribute("aria-expanded") !== "true";
-            toggle.setAttribute("aria-expanded", String(open));
-            panel.classList.toggle("max-xl:hidden", !open);
-            toggle.querySelector("[aria-hidden]")!.textContent = open ? "−" : "＋";
-        });
-    }
-</script>

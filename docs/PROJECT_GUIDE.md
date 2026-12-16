@@ -16,14 +16,15 @@
 | --- | --- |
 | `src/pages/index.astro` | 根路径 `/` 直接显示主页。用 `intro`、`sidebar`、`content` 三个插槽组合主页。桌面侧栏在正文范围内固定，个人资料卡与贡献图底边对齐，接近页脚时自动让位。高度不足时优先显示完整侧栏，窄屏使用折叠按钮。 |
 | `src/pages/homepage.astro` | 兼容旧书签。Cloudflare 通过 `public/_redirects` 将 `/homepage` 和 `/homepage/` 永久重定向到 `/`。本地预览用页面脚本保留查询参数和锚点，禁用脚本时自动返回主页。 |
-| `src/layouts/Layout.astro` | 共用导航、正文、背景、回到顶部和页脚。默认窄版，博客列表和文章页共用 `contentWidth="wide"`，内容卡片最宽 56rem，导航与卡片右侧对齐。短页面页脚贴底，长页面跟在正文之后。 |
-| `src/layouts/WebBlogSwitcher.astro` | 在常用网站和博客卡片之间切换，支持左右方向键、Home、End、空格，以及 `#content-web` 和 `#content-blog` 直达链接。脚本不可用时两组内容同时显示，入口使用普通锚点。 |
-| `src/pages/blog/index.astro` | 博客归档。先搜索全部文章再分页，默认每页 6 篇，可调整 `pageSize`。支持分享 `/blog/?tag=前端&q=CSS` 这类筛选地址。第二页起地址含 `page` 参数，修改筛选会回到第一页。 |
+| `src/layouts/Layout.astro` | 共用导航、正文、背景、回到顶部和页脚。默认窄版，博客列表和文章页共用 `contentWidth="wide"`，内容卡片最宽 56rem，导航与卡片右侧对齐。短页面页脚贴底，长页面跟在正文之后。窄屏在解析侧栏前就绑定折叠按钮，禁用脚本时侧栏保持展开。 |
+| `src/layouts/WebBlogSwitcher.astro` | 在常用网站和博客卡片之间切换，支持左右方向键、Home、End、空格，以及 `#content-web` 和 `#content-blog` 直达链接。「跳到正文」会保留当前标签。脚本不可用时两组内容同时显示。 |
+| `src/pages/blog/index.astro` | 博客归档。标签按可用宽度分行，选中标签后，文章卡片里的同名标签也会高亮。调整顶部的 `pageSize` 可修改每页篇数，默认 6 篇。先搜索再分页，显示当前页在匹配结果中的范围。禁用脚本时可浏览全部文章。 |
+| `src/scripts/blog-archive.js` | 随归档页 HTML 内联加载，直接恢复 `/blog/?page=2` 或 `/blog/?tag=前端&q=CSS` 等书签。搜索会高亮当前页标题、简介和标签中匹配的文字。命中另一种语言的标签时同时显示译名。清空搜索框保留已选标签，“清除筛选”同时重置两者。修改筛选会回到第一页，超出末页的页码会自动纠正，其他参数和锚点保留。 |
 | `src/pages/blog/[...slug].astro` | 文章目录、阅读时间、进度、代码复制、分享和相邻文章。复制或系统分享不可用时会提示手动操作。 |
 | [`src/pages/about.md`](../src/pages/about.md) | 编辑关于页的个人介绍，访问地址为 `/about/`。 |
 | `src/layouts/About.astro` | 控制关于页的卡片样式、标题和导航按钮。 |
 | `src/pages/404.astro` | 生成 `/404.html`，提供返回首页和博客的入口，禁止索引。托管平台需将不存在的路径交给此页并返回 404 状态。 |
-| `src/pages/rss.xml.js` | 从已发布列表取最新 10 篇，带发布日期、摘要和分类。 |
+| `src/pages/rss.xml.ts` | 从已发布列表取最新 10 篇，带发布日期、摘要和分类。 |
 
 `src/components/` 中的组件可以分别修改。
 
@@ -35,7 +36,7 @@
 | `HeaderSection.astro` | 主页标题、欢迎语、社交图标和独立缓存的贡献图。 |
 | `Sidebar.astro` | 个人信息、兴趣和最近文章，时间线从文章集合自动生成。 |
 | `WebsiteGrid.astro` | WEBSITE 快捷入口。修改文件顶部 `links` 数组可增加或调整卡片。 |
-| `WebList.astro` | 中英文搜索、分类和匹配文字高亮。点 × 或按 Esc 清空关键词并保留分类。无结果时可清除全部筛选。分类保存在 `localStorage` 的 `iamwle:website-category` 中。 |
+| `WebList.astro` | 网站名称单行显示，超长时用省略号。卡片始终显示分类标签，选中分类时标签高亮，切回“全部”时恢复灰色。搜索会高亮匹配文字，跨语言搜索会补充匹配原文。点 × 或按 Esc 清空关键词并保留分类。无结果时可清除全部筛选。分类保存在 `localStorage` 的 `iamwle:website-category` 中。 |
 | `BlogList.astro` | 主页展示最近 6 篇文章，标题显示已发布总数。可调整 `slice(0, 6)` 的上限。 |
 | `PostTags.astro` | 复用可点击的标签，跳转到博客筛选结果。 |
 | `Icon.astro` | 将导入的 Font Awesome 图标渲染为 SVG，随 HTML 输出。 |
@@ -77,6 +78,10 @@
 - Telegram 图标直接打开对话链接。配置 `telegramUser` 时填写用户名，省略开头的 `@`。
 
 `src/config/sidebar.ts` 管理 `location`、`role`、`interests` 和 `recentPosts`。将最近文章数量设为 0 可以隐藏时间线。
+
+屏幕宽度小于 640px 时，分类按钮按三列等宽排列。更宽的屏幕默认每行最多五个按钮，各行填满可用宽度。分类区本身达到 45rem（中文）或 62rem（英文）后，当前九个按钮可以排成一行。侧栏展开占用的宽度会自动扣除。
+
+手机上的英文分类名太长时，可在 `src/i18n/en.ts` 的 `compactFilters` 中给同一个分类键设置简称。省略这项配置时显示全称。网站卡片和宽屏分类按钮始终使用全称。
 
 在 `src/config/websites.ts` 的 `sites` 数组中新增一项即可自动创建相应分类。下面的例子需要在两份语言包中添加 `category.dev`（开发 / Development）和 `bookmark.typescript`（阅读 TypeScript 手册与示例。 / Read the TypeScript handbook and examples.）。不需要翻译的品牌名可以直接填写。
 
@@ -173,7 +178,7 @@ import Layout from "../layouts/Layout.astro";
 | `npm run check` | Astro 组件和 TypeScript 类型 |
 | `npm run build` | 翻译完整性与生产构建 |
 | `npm run check:links` | 检查 `dist/` 内的站内链接、锚点和资源文件，跳过外部网址 |
-| `npm run test:browser` | 使用本机 Chrome 和临时预览服务测试导航、侧栏、双语切换、搜索、分页与无脚本访问。测试仅在浏览器响应里复制文章卡片，项目文件不会出现测试文章。 |
+| `npm run test:browser` | 使用本机 Chrome 和临时预览服务，对比外部脚本加载前后的侧栏位置与分页内容，测试导航高亮、键盘操作、英文排版、搜索、越界页码纠正及无脚本访问。测试仅在浏览器响应里复制文章卡片，项目文件不会出现测试文章。 |
 
 ### Cloudflare Workers 静态发布
 

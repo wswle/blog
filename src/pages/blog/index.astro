@@ -2,13 +2,16 @@
 import PostDate from "../../components/PostDate.astro";
 import Layout from "../../layouts/Layout.astro";
 import Label from "../../components/Label.astro";
-import { searchTerms, tagKey, translatedAttribute } from "../../i18n";
+import { clientMessages, tagKey, translatedAttribute } from "../../i18n";
 import { validateTranslations } from "../../i18n/validate";
-import { getPosts } from "../../utils/blog";
+import { getPosts, readingMinutes } from "../../utils/blog";
 import PostTags from "../../components/PostTags.astro";
+import archiveScript from "../../scripts/blog-archive.js?raw";
 
 const posts = await getPosts();
 const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((a, b) => a.localeCompare(b, "zh-CN"));
+const pageSize = 6;
+const messages = clientMessages(["blog.page", "blog.count", "blog.total", "blog.single"]);
 if (import.meta.env.PROD) validateTranslations(tags);
 ---
 
@@ -20,30 +23,36 @@ if (import.meta.env.PROD) validateTranslations(tags);
         <p class="mt-3 text-zinc-300"><Label id="blog.intro" /></p>
 
         {posts.length > 0 && (
-            <div class="mt-7 space-y-4" data-blog-filter>
+            <div class="mt-7 space-y-4" data-blog-filter data-page-size={pageSize} data-messages={messages}>
                 <div class="flex flex-col gap-3 sm:flex-row">
                     <label class="sr-only" for="blog-search"><Label id="blog.search" /></label>
                     <input id="blog-search" type="search" autocomplete="off" {...translatedAttribute("placeholder", "blog.placeholder")} class="min-h-11 min-w-0 flex-1 rounded-xl border border-white/15 bg-white/5 px-4 text-sm text-white placeholder:text-zinc-400 focus:border-pink-300/60 focus:outline-none focus:ring-2 focus:ring-pink-300/20" />
                     <button type="button" id="clear-blog-filters" class="min-h-11 rounded-xl border border-white/15 bg-white/5 px-4 text-sm text-zinc-200 transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-300"><Label id="filter.clear" /></button>
                 </div>
                 {tags.length > 0 && (
-                    <div class="flex flex-wrap gap-2" role="group" {...translatedAttribute("aria-label", "blog.filter")}>
-                        <button type="button" data-tag-filter="all" aria-pressed="true" class="min-h-10 rounded-full border border-white/10 bg-zinc-900/80 px-3 py-1.5 text-sm text-zinc-300 transition hover:border-white/30 aria-pressed:border-white/25 aria-pressed:bg-white/20 aria-pressed:text-white"><Label id="filter.all" /> <span class="ml-1 text-xs text-zinc-300">{posts.length}</span></button>
+                    <div class="blog-tags flex flex-wrap gap-2" role="group" {...translatedAttribute("aria-label", "blog.filter")}>
+                        <button type="button" data-tag-filter="all" aria-pressed="true" class="filter-pill group"><Label id="filter.all" /><span class="ml-1.5 text-xs text-zinc-400 group-aria-pressed:text-zinc-300">{posts.length}</span></button>
                         {tags.map((tag) => (
-                            <button type="button" data-tag-filter={tag} aria-pressed="false" class="min-h-10 rounded-full border border-white/10 bg-zinc-900/80 px-3 py-1.5 text-sm text-zinc-300 transition hover:border-white/30 aria-pressed:border-white/25 aria-pressed:bg-white/20 aria-pressed:text-white"><Label id={tagKey(tag)} /></button>
+                            <button type="button" data-tag-filter={tag} aria-pressed="false" class="filter-pill"><Label id={tagKey(tag)} /></button>
                         ))}
                     </div>
                 )}
-                <p id="blog-result-count" class="text-xs text-zinc-400" aria-live="polite"><Label id="blog.count" values={{ count: posts.length, total: posts.length }} /></p>
+                <p id="blog-result-count" tabindex="-1" class="min-h-4 text-xs text-zinc-400" aria-live="polite">
+                    <noscript><Label id={posts.length === 1 ? "blog.single" : "blog.total"} values={{ total: posts.length }} /></noscript>
+                </p>
             </div>
         )}
 
         <div id="blog-articles" class="mt-5 space-y-4">
+            <!-- 分段收到 HTML 时也先隐藏未筛选的列表。禁用脚本时展示全部文章。 -->
+            <script is:inline hidden>document.getElementById("blog-articles").hidden = true;</script>
             {posts.length ? posts.map((post) => (
-                <article data-blog-card data-title={post.data.title.toLocaleLowerCase()} data-description={post.data.description.toLocaleLowerCase()} data-tags={JSON.stringify(post.data.tags.flatMap(tag => searchTerms(tagKey(tag))).map(tag => tag.toLowerCase()))} class="rounded-2xl border border-white/10 bg-zinc-950/75 p-5 transition hover:border-pink-300/40 sm:p-6">
-                    <PostDate class="text-sm text-zinc-400" date={post.data.pubDate} />
-                    <h2 lang="zh-CN" class="mt-2 text-xl font-semibold text-white"><a class="hover:text-pink-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-300" href={`/blog/${post.slug}/`}>{post.data.title}</a></h2>
-                    <p lang="zh-CN" class="mt-2 font-body leading-7 text-zinc-300">{post.data.description}</p>
+                <article data-blog-card class="rounded-2xl border border-white/10 bg-zinc-950/75 p-5 transition hover:border-pink-300/40 sm:p-6">
+                    <p class="text-sm text-zinc-400">
+                        <PostDate date={post.data.pubDate} /> · <Label id="article.reading" values={{ minutes: readingMinutes(post.body ?? "") }} />
+                    </p>
+                    <h2 lang="zh-CN" class="mt-2 text-xl font-semibold text-white"><a data-search-field class="hover:text-pink-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-300" href={`/blog/${post.slug}/`}>{post.data.title}</a></h2>
+                    <p data-search-field lang="zh-CN" class="mt-2 font-body leading-7 text-zinc-300">{post.data.description}</p>
                     <div class="mt-4 flex flex-wrap gap-2"><PostTags tags={post.data.tags} /></div>
                 </article>
             )) : (
@@ -56,104 +65,32 @@ if (import.meta.env.PROD) validateTranslations(tags);
             <span id="blog-page-number" aria-live="polite"></span>
             <button type="button" id="blog-next" class="min-h-11 rounded-xl border border-white/20 px-3 hover:border-pink-200 disabled:opacity-40"><Label id="blog.next" /></button>
         </nav>
+        <!-- 在解析文章卡片后立即恢复书签位置，不等待外部模块。 -->
+        <script is:inline set:html={archiveScript}></script>
     </section>
     </Fragment>
 </Layout>
 
-<script>
-    import { t } from "../../i18n";
+<style>
+    /* 跨语言命中时同时显示原标签和命中的译名。 */
+    #blog-articles :global([data-post-tag] > span) { display: inline-flex; flex-wrap: wrap; column-gap: .375rem; }
+    #blog-articles :global([data-post-tag] [data-ui]:has(mark)) { display: inline; }
 
-    const filterRoot = document.querySelector<HTMLElement>("[data-blog-filter]");
-    const searchInput = document.querySelector<HTMLInputElement>("#blog-search");
-    const resultCount = document.querySelector<HTMLElement>("#blog-result-count");
-    const noResults = document.querySelector<HTMLElement>("#blog-no-results");
-    const cards = [...document.querySelectorAll<HTMLElement>("[data-blog-card]")].map(card => ({
-        card,
-        tags: JSON.parse(card.dataset.tags ?? "[]") as string[],
-    }));
-    const tagButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-tag-filter]")];
-
-    if (filterRoot && searchInput && resultCount && noResults && cards.length) {
-        const normalized = (value: string) => value.trim().toLocaleLowerCase();
-        const pageSize = 6;
-        const pager = document.getElementById("blog-pages")!;
-        const prev = document.querySelector<HTMLButtonElement>("#blog-prev")!;
-        const next = document.querySelector<HTMLButtonElement>("#blog-next")!;
-        const pageNumber = document.getElementById("blog-page-number")!;
-        let selectedTag = "all";
-        let page = 1;
-
-        const applyFilters = (mode: "filter" | "page" | "restore" = "filter") => {
-            if (mode === "filter") page = 1;
-            const query = normalized(searchInput.value);
-            const results = cards.filter(({ card, tags }) => {
-                const matchesQuery = !query || [card.dataset.title, card.dataset.description, ...tags]
-                    .some((value) => normalized(value ?? "").includes(query));
-                const matchesTag = selectedTag === "all" || tags.includes(normalized(selectedTag));
-                return matchesQuery && matchesTag;
-            });
-            const pages = Math.max(1, Math.ceil(results.length / pageSize));
-            page = Math.max(1, Math.min(page, pages));
-            const slice = results.slice((page - 1) * pageSize, page * pageSize);
-            for (const item of cards) item.card.hidden = !slice.includes(item);
-            pager.hidden = pages === 1;
-            prev.disabled = page === 1;
-            next.disabled = page === pages;
-            pageNumber.textContent = t("blog.page", { page, pages });
-
-            noResults.classList.toggle("hidden", results.length > 0);
-            resultCount.textContent = t("blog.count", { count: results.length, total: cards.length });
-            for (const button of tagButtons) {
-                const selected = button.dataset.tagFilter === selectedTag;
-                button.setAttribute("aria-pressed", String(selected));
-            }
-
-            if (mode !== "restore") {
-                const params = new URLSearchParams(location.search);
-                query ? params.set("q", searchInput.value.trim()) : params.delete("q");
-                selectedTag !== "all" ? params.set("tag", selectedTag) : params.delete("tag");
-                page > 1 ? params.set("page", String(page)) : params.delete("page");
-                const queryString = params.toString();
-                const suffix = queryString ? `?${queryString}` : "";
-                const url = location.pathname + suffix + location.hash;
-                if (mode === "page") {
-                    history.pushState(history.state, "", url);
-                    resultCount.scrollIntoView({ block: "start" });
-                    resultCount.tabIndex = -1;
-                    resultCount.focus({ preventScroll: true });
-                } else {
-                    history.replaceState(history.state, "", url);
-                }
-            }
-        };
-
-        function restore() {
-            const params = new URLSearchParams(location.search);
-            const tag = params.get("tag") ?? "all";
-            selectedTag = tagButtons.some(button => button.dataset.tagFilter === tag) ? tag : "all";
-            searchInput!.value = params.get("q") ?? "";
-            const requested = Number(params.get("page"));
-            page = Number.isSafeInteger(requested) ? requested : 1;
-            applyFilters("restore");
-        }
-        window.addEventListener("popstate", restore);
-        prev.addEventListener("click", () => { page--; applyFilters("page"); });
-        next.addEventListener("click", () => { page++; applyFilters("page"); });
-        document.addEventListener("iamwle:languagechange", () => applyFilters("restore"));
-        searchInput.addEventListener("input", () => applyFilters());
-        filterRoot.addEventListener("click", (event) => {
-            const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-tag-filter]");
-            if (!button) return;
-            selectedTag = button.dataset.tagFilter ?? "all";
-            applyFilters();
-        });
-        document.querySelector<HTMLButtonElement>("#clear-blog-filters")?.addEventListener("click", () => {
-            searchInput.value = "";
-            selectedTag = "all";
-            applyFilters();
-            searchInput.focus();
-        });
-
-        restore();
+    .blog-tags { container-type: inline-size; }
+    /* 先为完整标签留出宽度，再把每行剩余的空间分给按钮。 */
+    [data-tag-filter] { flex: 1 0 auto; min-width: 12%; max-width: 100%; overflow-wrap: anywhere; }
+    [data-tag-filter]:lang(zh) { flex-basis: 0; }
+    [data-tag-filter][aria-pressed="true"] {
+        @apply border-white/25 bg-white/20 text-white;
     }
-</script>
+
+    /* 窄屏末行若只剩一项，将它与上一行的短标签一起排。 */
+    @container (width < 24rem) {
+        [data-tag-filter] { min-width: 24%; }
+        .blog-tags:has(> :last-child:nth-child(3n + 1)) > :nth-last-child(-n + 4) { min-width: 22%; }
+    }
+    @container (24rem <= width < 36rem) {
+        [data-tag-filter] { min-width: 20%; }
+        .blog-tags:has(> :last-child:nth-child(4n + 1)) > :nth-last-child(-n + 5) { min-width: 17%; }
+    }
+</style>

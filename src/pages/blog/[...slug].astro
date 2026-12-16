@@ -4,7 +4,7 @@ import { render, type CollectionEntry } from "astro:content";
 import { faShareNodes } from "@fortawesome/free-solid-svg-icons";
 import Icon from "../../components/Icon.astro";
 import PostTags from "../../components/PostTags.astro";
-import { translatedAttribute } from "../../i18n";
+import { clientMessages, translatedAttribute } from "../../i18n";
 import Label from "../../components/Label.astro";
 import Layout from "../../layouts/Layout.astro";
 import { siteConfig } from "../../config/site";
@@ -25,13 +25,21 @@ const { post, previous, next } = Astro.props;
 const { title, description, pubDate, updatedDate, tags, heroImage } = post.data;
 const { Content, headings } = await render(post);
 const outline = headings.filter(heading => heading.depth === 2 || heading.depth === 3);
+const messages = clientMessages([
+    "article.copy",
+    "article.copied",
+    "article.manual",
+    "article.shareMessage",
+    "article.linkCopied",
+    "article.copyAddress",
+]);
 ---
 
 <Layout contentWidth="wide" title={`${title} | ${siteConfig.author}`} description={description}
     image={heroImage || `/og/${post.slug}.jpg`} published={pubDate} updated={updatedDate}>
     <Fragment slot="content">
         <div id="reading-progress" aria-hidden="true" class="fixed inset-x-0 top-0 z-50 h-1 origin-left scale-x-0 bg-gradient-to-r from-purple-400 to-pink-300"></div>
-        <article class="mx-auto w-full min-w-0 max-w-4xl rounded-[28px] border border-white/10 bg-zinc-950/85 p-5 shadow-xl [overflow-wrap:anywhere] sm:p-8 md:p-10">
+        <article data-messages={messages} class="mx-auto w-full min-w-0 max-w-4xl rounded-[28px] border border-white/10 bg-zinc-950/85 p-5 shadow-xl [overflow-wrap:anywhere] sm:p-8 md:p-10">
             <a href="/blog/" class="text-sm text-zinc-300 hover:text-white">← <Label id="article.all" /></a>
             <header class="mb-7 mt-6 border-b border-white/10 pb-7">
                 <div class="flex flex-wrap items-center justify-between gap-3">
@@ -83,31 +91,47 @@ const outline = headings.filter(heading => heading.depth === 2 || heading.depth 
 </Layout>
 
 <style>
-    #post-body :global(pre) { max-width: 100%; overflow: auto; }
+    #post-body :global(.code-block) { position: relative; margin-block: 1.5rem; }
+    #post-body :global(.code-block pre) { margin: 0; padding-top: 2.75rem; }
+    #post-body :global(pre) { max-width: 100%; overflow: auto; border: 1px solid rgb(255 255 255 / 12%); border-radius: 0.875rem; }
     #post-body :global(table) { display: block; overflow-x: auto; }
     #post-body :global(img) { height: auto; border-radius: 12px; }
 </style>
 
 <script>
-    import { t, locale, type Key } from "../../i18n";
+    import { createClientTranslator, locale } from "../../i18n/runtime";
+
+    type ArticleMessageKey =
+        | "article.copy"
+        | "article.copied"
+        | "article.manual"
+        | "article.shareMessage"
+        | "article.linkCopied"
+        | "article.copyAddress";
 
     const article = document.querySelector("article")!;
+    const t = createClientTranslator<ArticleMessageKey>(article);
     const progress = document.getElementById("reading-progress")!;
     const share = document.querySelector<HTMLButtonElement>("#share-article")!;
     const status = document.getElementById("share-status")!;
 
+    let progressFrame = 0;
     const updateProgress = () => {
+        progressFrame = 0;
         const { top, height } = article.getBoundingClientRect();
         const distance = height - innerHeight;
         const ratio = distance <= 0 ? 1 : Math.min(1, Math.max(0, -top / distance));
         progress.style.transform = `scaleX(${ratio})`;
     };
-    window.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress);
-    new ResizeObserver(updateProgress).observe(article);
+    const scheduleProgress = () => {
+        if (!progressFrame) progressFrame = requestAnimationFrame(updateProgress);
+    };
+    window.addEventListener("scroll", scheduleProgress, { passive: true });
+    window.addEventListener("resize", scheduleProgress);
+    new ResizeObserver(scheduleProgress).observe(article);
     updateProgress();
 
-    function message(node: HTMLElement, key?: Key) {
+    function message(node: HTMLElement, key?: ArticleMessageKey) {
         node.dataset.message = key ?? "";
         node.textContent = key ? t(key) : "";
         node.lang = locale();
@@ -115,19 +139,25 @@ const outline = headings.filter(heading => heading.depth === 2 || heading.depth 
 
     document.addEventListener("iamwle:languagechange", () => {
         for (const node of article.querySelectorAll<HTMLElement>("[data-message]")) {
-            message(node, node.dataset.message as Key);
+            const key = node.dataset.message as ArticleMessageKey | "";
+            message(node, key || undefined);
         }
     });
 
     for (const code of article.querySelectorAll<HTMLElement>("pre > code")) {
         const pre = code.parentElement!;
+        const wrapper = document.createElement("div");
+        wrapper.className = "code-block";
+        pre.before(wrapper);
+        wrapper.append(pre);
+
         const button = document.createElement("button");
         button.type = "button";
         message(button, "article.copy");
-        button.className = "block ml-auto mt-5 -mb-3 min-h-9 rounded-lg border border-white/15 px-3 text-sm text-zinc-200 hover:text-pink-200";
+        button.className = "absolute right-2.5 top-2.5 z-10 inline-flex min-h-8 items-center rounded-md border border-white/15 bg-zinc-900/90 px-2.5 text-xs text-zinc-200 transition hover:border-pink-300/60 hover:text-pink-200";
         button.setAttribute("aria-live", "polite");
-        pre.before(button);
-        let timer: number;
+        wrapper.append(button);
+        let timer: number | undefined;
         button.addEventListener("click", async () => {
             clearTimeout(timer);
             try {
@@ -145,7 +175,9 @@ const outline = headings.filter(heading => heading.depth === 2 || heading.depth 
         });
     }
 
+    let shareTimer: number | undefined;
     share.addEventListener("click", async () => {
+        clearTimeout(shareTimer);
         message(status);
         const url = location.href;
         if (navigator.share) {
@@ -162,5 +194,6 @@ const outline = headings.filter(heading => heading.depth === 2 || heading.depth 
         } catch {
             message(status, "article.copyAddress");
         }
+        shareTimer = window.setTimeout(() => { message(status); }, 2500);
     });
 </script>

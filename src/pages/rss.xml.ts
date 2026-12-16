@@ -1,8 +1,9 @@
 import rss from "@astrojs/rss";
+import type { APIRoute } from "astro";
 import { siteConfig } from "../config/site";
 import { getPosts } from "../utils/blog";
 
-export const GET = async ({ site, url }) => {
+export const GET: APIRoute = async ({ site, url }) => {
     const posts = await getPosts();
     return rss({
         title: siteConfig.title,

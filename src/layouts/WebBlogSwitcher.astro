@@ -55,7 +55,9 @@ const tabs = [
         });
     });
     tabList.addEventListener("keydown", event => {
-        const current = tabs.indexOf(event.target as HTMLAnchorElement);
+        const currentTab = (event.target as HTMLElement).closest<HTMLAnchorElement>("a");
+        const current = currentTab ? tabs.indexOf(currentTab) : -1;
+        if (current < 0) return;
         const targets: Record<string, number> = {
             Home: 0, End: tabs.length - 1, " ": current,
             ArrowRight: (current + 1) % tabs.length,
@@ -71,8 +73,9 @@ const tabs = [
     function syncFromHash() {
         const id = location.hash === "#web-collection" ? "content-web" : location.hash.slice(1);
         const index = panels.findIndex(panel => panel.id === id);
+        // 首次进入、回到根路径时选中常用网站，跳到正文等锚点保留当前标签。
         if (index < 0) {
-            select(0, false);
+            if (!id || !tabs[0].hasAttribute("aria-selected")) select(0, false);
             return;
         }
         select(index, false);

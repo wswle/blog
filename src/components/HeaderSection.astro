@@ -3,7 +3,7 @@ import { siteConfig } from "../config/site";
 import { socialLinks } from "../config/social";
 import contributions from "../assets/contributions.svg?url";
 import Label from "./Label.astro";
-import { keyFor, translatedAttribute } from "../i18n";
+import { clientMessages, keyFor, translatedAttribute } from "../i18n";
 import Icon from "./Icon.astro";
 
 function contactLabels(link: typeof socialLinks[number]) {
@@ -16,6 +16,7 @@ function contactLabels(link: typeof socialLinks[number]) {
 }
 
 const socialButton = "social-button glass-surface flex h-11 w-11 items-center justify-center rounded-[14px] text-xl text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-300";
+const copyMessages = clientMessages(["contact.copied"]);
 ---
 
 <div class="flex flex-col items-center gap-4 lg:items-start">
@@ -25,7 +26,7 @@ const socialButton = "social-button glass-surface flex h-11 w-11 items-center ju
         </span>
     </h1>
     <p class="text-sm italic tracking-widest text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]">{siteConfig.greeting}</p>
-    <div class="flex w-full max-w-[16.75rem] flex-wrap justify-center gap-3 min-[580px]:max-w-full lg:justify-start" role="group" {...translatedAttribute("aria-label", "contact.group")}>
+    <div data-copy-messages data-messages={copyMessages} class="flex w-full max-w-[16.75rem] flex-wrap justify-center gap-3 min-[580px]:max-w-full lg:justify-start" role="group" {...translatedAttribute("aria-label", "contact.group")}>
         {socialLinks.map(link => link.copy !== undefined ? (
             <div class="relative">
                 <button type="button" data-copy-account={link.copy} {...contactLabels(link)}
@@ -40,7 +41,8 @@ const socialButton = "social-button glass-surface flex h-11 w-11 items-center ju
             </div>
         ) : (
             <a href={link.href} {...contactLabels(link)}
-                target={link.href.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer"
+                target={link.href.startsWith("mailto:") ? undefined : "_blank"}
+                rel={link.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
                 class:list={[socialButton, "hover:text-pink-200"]}>
                 <Icon icon={link.icon} />
             </a>
@@ -58,17 +60,20 @@ const socialButton = "social-button glass-surface flex h-11 w-11 items-center ju
 </style>
 
 <script>
-    import { t } from "../i18n";
-    const button = document.querySelector<HTMLButtonElement>("[data-copy-account]");
-    if (button) {
+    import { createClientTranslator } from "../i18n/runtime";
+
+    const group = document.querySelector<HTMLElement>("[data-copy-messages]");
+    const t = createClientTranslator<"contact.copied">(group);
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-copy-account]")];
+    const statuses: HTMLElement[] = [];
+
+    for (const button of buttons) {
         const container = button.parentElement!;
         const status = container.querySelector<HTMLElement>('[role="status"]')!;
         const fallback = container.querySelector("label")!;
         const input = fallback.querySelector("input")!;
+        statuses.push(status);
         let timer: number | undefined;
-        document.addEventListener("iamwle:languagechange", () => {
-            if (status.textContent) status.textContent = t("contact.copied");
-        });
 
         button.addEventListener("click", async () => {
             clearTimeout(timer);
@@ -86,6 +91,14 @@ const socialButton = "social-button glass-surface flex h-11 w-11 items-center ju
         input.addEventListener("blur", () => { fallback.hidden = true; });
         input.addEventListener("keydown", event => {
             if (event.key === "Escape") button.focus({ preventScroll: true });
+        });
+    }
+
+    if (statuses.length) {
+        document.addEventListener("iamwle:languagechange", () => {
+            for (const status of statuses) {
+                if (status.textContent) status.textContent = t("contact.copied");
+            }
         });
     }
 </script>

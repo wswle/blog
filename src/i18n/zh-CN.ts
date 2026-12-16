@@ -28,7 +28,9 @@ export default {
     "blog.prev": "上一页",
     "blog.next": "下一页",
     "blog.page": "第 {page} / {pages} 页",
-    "blog.count": "显示 {count} / {total} 篇文章",
+    "blog.count": "第 {range} 篇，共 {total} 篇",
+    "blog.total": "共 {total} 篇文章",
+    "blog.single": "共 1 篇文章",
     "blog.none": "暂无已发布文章。",
     "blog.noResults": "没有找到匹配的文章，试试其他关键词或标签。",
 

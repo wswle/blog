@@ -18,6 +18,19 @@
         color: transparent;
     }
 
+    .filter-pill {
+        @apply min-h-11 min-w-0 rounded-full border border-white/10 bg-zinc-950/70 px-1 py-2 text-sm text-zinc-200 transition hover:border-white/25 sm:min-h-10 sm:px-1.5;
+    }
+
+    .filter-pill[aria-pressed="true"] {
+        @apply border-pink-200/70 bg-zinc-950/85 text-pink-200;
+    }
+
+    #site-list[data-filtered] [data-site-badge],
+    [data-post-tag][aria-current="true"] {
+        @apply bg-pink-300/20 text-pink-100 ring-1 ring-inset ring-pink-300/60;
+    }
+
     .glass-surface {
         position: relative;
         border: 1px solid rgb(255 255 255 / 20%);

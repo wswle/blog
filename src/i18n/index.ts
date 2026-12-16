@@ -1,19 +1,18 @@
 import zh from "./zh-CN";
 import en from "./en";
+import { formatMessage, locale, storageKey, type Locale, type Values } from "./runtime";
 
+export { formatMessage, locale, storageKey, type Locale, type Values };
 export const packs = { "zh-CN": zh, en };
-export type Locale = keyof typeof packs;
 export type Key = keyof typeof zh;
-export type Values = Record<string, string | number>;
-export const storageKey = "iamwle:language";
-
-export function locale(): Locale {
-    return typeof document !== "undefined" && document.documentElement.lang === "en" ? "en" : "zh-CN";
-}
 
 export function t(key: Key, values: Values = {}, lang = locale()) {
-    return packs[lang][key].replace(/\{(\w+)\}/g, (token, name) =>
-        Object.hasOwn(values, name) ? String(values[name]) : token);
+    return formatMessage(packs[lang][key], values);
+}
+
+export function clientMessages<K extends Key>(keys: readonly K[]) {
+    const pick = (lang: Locale) => Object.fromEntries(keys.map(key => [key, packs[lang][key]])) as Record<K, string>;
+    return JSON.stringify({ "zh-CN": pick("zh-CN"), en: pick("en") });
 }
 
 // 站点名称、文章标签等内容没有语言包条目时保留原文。

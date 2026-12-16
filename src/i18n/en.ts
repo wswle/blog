@@ -1,5 +1,16 @@
 import type zh from "./zh-CN";
 
+// 只用于窄屏分类按钮，卡片和搜索继续使用完整分类名。
+export const compactFilters: Partial<Record<keyof typeof zh, string>> = {
+    "category.mail": "Mail",
+    "category.ai": "AI",
+    "category.video": "Media",
+    "category.learning": "Learning",
+    "category.cloud": "Cloud",
+    "category.network": "Network",
+    "category.payments": "Payments",
+};
+
 export default {
     "about.title": "About | {author}",
     "about.description": "About {author} and this site.",
@@ -30,7 +41,9 @@ export default {
     "blog.prev": "Previous",
     "blog.next": "Next",
     "blog.page": "Page {page} of {pages}",
-    "blog.count": "Showing {count} of {total} posts",
+    "blog.count": "Showing {range} of {total} posts",
+    "blog.total": "{total} posts",
+    "blog.single": "1 post",
     "blog.none": "No posts published yet.",
     "blog.noResults": "No posts found. Try another keyword or tag.",
 
