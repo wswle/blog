@@ -1,16 +1,17 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import WebBlogSwitcher from "../layouts/WebBlogSwitcher.astro";
-import Sidebar from "../components/Sidebar.astro";
-import WebsiteGrid from "../components/WebsiteGrid.astro";
-import HeaderSection from "../components/HeaderSection.astro";
+import { siteConfig } from "../config/site";
 ---
 
-<Layout>
-    <HeaderSection slot="intro" />
-    <Sidebar slot="sidebar" />
-    <Fragment slot="content">
-        <WebsiteGrid />
-        <WebBlogSwitcher />
-    </Fragment>
-</Layout>
+<!doctype html>
+<html lang={siteConfig.lang}>
+    <head>
+        <meta charset="UTF-8" />
+        <title>{siteConfig.title}</title>
+        <meta name="robots" content="noindex" />
+        <link rel="canonical" href={new URL("/", Astro.site ?? Astro.url)} />
+        <!-- 本地预览和不支持 _redirects 的静态托管也能打开旧书签。 -->
+        <script is:inline>location.replace("/" + location.search + location.hash);</script>
+        <noscript><meta http-equiv="refresh" content="0;url=/" /></noscript>
+    </head>
+    <body><a href="/">{siteConfig.title}</a></body>
+</html>

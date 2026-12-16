@@ -153,6 +153,9 @@ export default {
     "tag.design": "Design",
     "tag.performance": "Performance",
     "tag.websites": "Websites",
+    "tag.thinking": "Thinking",
+    "tag.gaming": "Gaming",
+    "tag.fiction": "Fiction",
 
     "web.title": "Bookmarks",
     "web.hint": "Browse by category or search by name, domain or purpose.",
@@ -163,7 +166,4 @@ export default {
     "web.none": "No matching bookmarks.",
     "web.count": "{count} sites",
     "web.single": "1 site",
-
-    "welcome.enter": "Enter site",
-    "welcome.enterLabel": "Enter {author}’s homepage",
 } satisfies typeof zh;

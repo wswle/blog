@@ -151,6 +151,9 @@ export default {
     "tag.design": "设计",
     "tag.performance": "性能",
     "tag.websites": "网站",
+    "tag.thinking": "思考",
+    "tag.gaming": "游戏",
+    "tag.fiction": "小说",
 
     "web.title": "常用网站收纳",
     "web.hint": "按类别浏览，或搜索名称、域名和用途。",
@@ -161,7 +164,4 @@ export default {
     "web.none": "没有找到匹配的网站。",
     "web.count": "{count} 个网站",
     "web.single": "1 个网站",
-
-    "welcome.enter": "进入首页",
-    "welcome.enterLabel": "进入 {author} 首页",
 };

@@ -14,9 +14,9 @@
 
 | 页面或文件 | 作用和扩展方式 |
 | --- | --- |
-| `src/pages/index.astro` | 独立欢迎页，展示 SH 背景和透明卡片。点击按钮或直接按 Enter 进入主页。按钮保留 0.6 秒延迟和 2 秒淡入，鼠标视差仅在支持精确指针且允许动态效果时启用。 |
-| `src/pages/homepage.astro` | 用 `intro`、`sidebar`、`content` 三个插槽组合主页。桌面侧栏在正文范围内固定，个人资料卡与贡献图底边对齐，接近页脚时自动让位。高度不足时优先显示完整侧栏，窄屏使用折叠按钮。 |
-| `src/layouts/Layout.astro` | 共用导航、正文、背景、回到顶部和页脚。默认窄版，`contentWidth="wide"` 适合列表页。短页面页脚贴底，长页面跟在正文之后。 |
+| `src/pages/index.astro` | 根路径 `/` 直接显示主页。用 `intro`、`sidebar`、`content` 三个插槽组合主页。桌面侧栏在正文范围内固定，个人资料卡与贡献图底边对齐，接近页脚时自动让位。高度不足时优先显示完整侧栏，窄屏使用折叠按钮。 |
+| `src/pages/homepage.astro` | 兼容旧书签。Cloudflare 通过 `public/_redirects` 将 `/homepage` 和 `/homepage/` 永久重定向到 `/`。本地预览用页面脚本保留查询参数和锚点，禁用脚本时自动返回主页。 |
+| `src/layouts/Layout.astro` | 共用导航、正文、背景、回到顶部和页脚。默认窄版，博客列表和文章页共用 `contentWidth="wide"`，内容卡片最宽 56rem，导航与卡片右侧对齐。短页面页脚贴底，长页面跟在正文之后。 |
 | `src/layouts/WebBlogSwitcher.astro` | 在常用网站和博客卡片之间切换，支持左右方向键、Home、End、空格，以及 `#content-web` 和 `#content-blog` 直达链接。脚本不可用时两组内容同时显示，入口使用普通锚点。 |
 | `src/pages/blog/index.astro` | 博客归档。先搜索全部文章再分页，默认每页 6 篇，可调整 `pageSize`。支持分享 `/blog/?tag=前端&q=CSS` 这类筛选地址。第二页起地址含 `page` 参数，修改筛选会回到第一页。 |
 | `src/pages/blog/[...slug].astro` | 文章目录、阅读时间、进度、代码复制、分享和相邻文章。复制或系统分享不可用时会提示手动操作。 |
@@ -58,7 +58,7 @@
 
 ## 界面语言
 
-欢迎页沿用已保存的语言，不显示切换按钮。进入首页后，点击右上角的 **中文 / EN** 切换界面语言。网站默认显示中文，浏览器用 `localStorage` 的 `iamwle:language` 保存选择。禁用存储时，本页仍可切换。切换时保留网址、搜索条件和当前标签页。关于页的个人介绍、文章标题、摘要、正文和 RSS 都保留原文。
+点击页面右上角的 **中文 / EN** 切换界面语言。网站默认显示中文，浏览器用 `localStorage` 的 `iamwle:language` 保存选择。禁用存储时，本页仍可切换。切换时保留网址、搜索条件和当前标签页。关于页的个人介绍、文章标题、摘要、正文和 RSS 都保留原文。
 
 1. 在 [zh-CN.ts](../src/i18n/zh-CN.ts) 和 [en.ts](../src/i18n/en.ts) 中维护同名的键。例如 `nav.home` 分别对应“首页”和“Home”。两边都要保留 `{author}`、`{count}` 等原有占位符。
 2. 在 Astro 组件中导入 `Label.astro`，用 `<Label id="nav.home" />` 输出文本。带参数时可写成 `<Label id="home.about" values={{ author: siteConfig.author }} />`。
@@ -69,7 +69,7 @@
 
 ## 配置入口
 
-`src/config/site.ts` 保存作者、欢迎语、起始年份和导航链接。语言包中的 `site.title`、`site.description` 和 `article.shareMessage` 分别控制站点标题、介绍和分享文案。导航文字可用 `nav.*` 键。
+`src/config/site.ts` 保存作者、欢迎语和导航链接。语言包中的 `site.title`、`site.description` 和 `article.shareMessage` 分别控制站点标题、介绍和分享文案。导航文字可用 `nav.*` 键。
 
 `src/config/social.ts` 管理首页的联系方式。图标按 `socialLinks` 数组的顺序显示。修改 `email` 即可更新邮箱提示和收件人。新增链接时，在文件顶部导入图标，并在数组中添加包含 `name`、`href` 和 `icon` 的条目。
 
@@ -137,8 +137,8 @@ draft: true
 
 ## 图片、视频、字体与样式
 
-- 替换 `public/images/SH.jpg` 可更换欢迎页背景。`public/images/BG.jpg` 用于主页、博客、关于和 404。文件名区分大小写，保留原始 JPG 的公开链接。
-- `src/utils/backgrounds.ts` 定义尺寸组合，`src/pages/media/[variant].webp.ts` 使用 Sharp 在构建时输出 `dist/media/`。竖屏 SH 从右侧取景，BG 居中。更换原图时可按主体位置调整取景和最大宽度。缓存期间旧图可能暂时可见。
+- 替换 `public/images/BG.jpg` 可更换主页、博客、关于和 404 的背景。文件名区分大小写，保留原始 JPG 的公开链接。
+- `src/utils/backgrounds.ts` 定义尺寸组合，`src/pages/media/[variant].webp.ts` 使用 Sharp 在构建时输出 `dist/media/`。竖屏图片居中裁剪。更换原图时可按主体位置调整取景和最大宽度。缓存期间旧图可能暂时可见。
 - 正文图片可以写成 `![图片说明](/images/example.webp)`。视频可在 Markdown 中使用 `<video controls playsinline preload="none" src="https://example.com/clip.mp4"></video>`，发布前替换示例链接。媒体较大时可直接使用有访问权限的外部存储链接。
 - `.gitignore` 仅放行 `public/images/`、`public/_headers` 和 `public/favicon.svg`。若新增 `public/video/` 并需要随 Git 发布，记得添加 `!/public/video/`。
 - `src/styles/global.css` 定义全局字体、焦点和小屏输入框样式。`tailwind.config.js` 定义字号、阴影、动画和排版。`font-sans` 用于手写风格界面，`font-body` 使用系统字体显示长正文。

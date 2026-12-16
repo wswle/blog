@@ -13,6 +13,6 @@ export default defineConfig({
         siteAssets,
         mdx(),
         tailwind({ applyBaseStyles: false }),
-        sitemap({ filter: page => !/\/404(?:\.html|\/)?$/.test(page) }),
+        sitemap({ filter: page => !/^\/(?:404(?:\.html)?|homepage)\/?$/.test(new URL(page).pathname) }),
     ],
 });

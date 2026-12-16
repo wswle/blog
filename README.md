@@ -1,6 +1,6 @@
 # Iamwle 个人网站
 
-基于 Astro 5、TypeScript 和 Tailwind CSS 的静态站点。欢迎页使用 SH.jpg，主页、博客、关于和 404 页面共用 BG.jpg。站内无需数据库，内容通过 Markdown 发布。
+基于 Astro 5、TypeScript 和 Tailwind CSS 的静态站点。访问根路径 `/` 即可打开个人主页。全站共用 BG.jpg 背景。站内无需数据库，内容通过 Markdown 发布。
 
 ## 本地运行
 
@@ -13,7 +13,7 @@ npm ci
 npm run dev -- --host 127.0.0.1
 ```
 
-打开 [欢迎页](http://127.0.0.1:4321/)、[个人主页](http://127.0.0.1:4321/homepage/) 或 [博客](http://127.0.0.1:4321/blog/)。开发服务器运行期间请保留终端。按 Ctrl+C 停止。如果端口已被占用，以终端显示的地址为准。
+打开 [个人主页](http://127.0.0.1:4321/) 或 [博客](http://127.0.0.1:4321/blog/)。开发服务器运行期间请保留终端。按 Ctrl+C 停止。如果端口已被占用，以终端显示的地址为准。
 
 ## 常用修改
 
@@ -25,10 +25,10 @@ npm run dev -- --host 127.0.0.1
 | 收藏网站和分类         | [websites.ts](src/config/websites.ts)                                                  |
 | 关于页个人介绍         | 编辑 [about.md](src/pages/about.md) 中第二个 `---` 下方的正文                                |
 | 新增文章            | 复制 [草稿模板](src/content/blog/example-draft.md)，写好后设置 `draft: false`                      |
-| 背景原图            | [public/images](public/images)，保留文件名和大小写                                               |
+| 背景原图            | [BG.jpg](public/images/BG.jpg)，保留文件名和大小写                                               |
 | 模块说明、文章字段、扩展和发布 | [项目使用与扩展指南](docs/PROJECT_GUIDE.md)                                                     |
 
-进入首页后，点击右上角的 **中文 / EN** 即可切换界面语言。默认显示中文，浏览器会记住选择。切换时保留原网址、关于页的个人介绍和文章原文。新增或修改文案请参考[界面语言](docs/PROJECT_GUIDE.md#界面语言)。
+点击页面右上角的 **中文 / EN** 即可切换界面语言。默认显示中文，浏览器会记住选择。切换时保留原网址、关于页的个人介绍和文章原文。新增或修改文案请参考[界面语言](docs/PROJECT_GUIDE.md#界面语言)。
 
 ## 构建和部署
 

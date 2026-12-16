@@ -13,9 +13,13 @@ try {
     page.setDefaultTimeout(6000);
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
-    await page.goto("/homepage/");
+    await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
     const loc = selector => page.locator(selector);
+    assert.equal(new URL(page.url()).pathname, "/");
+    assert(await loc("#contribution-chart").isVisible());
+    assert.equal(await loc("header nav a[aria-current=page]").getAttribute("href"), "/");
+    assert.equal(await loc("footer nav a").first().getAttribute("href"), "/");
     const changeLanguage = async lang => {
         await loc(`[data-locale="${lang}"]`).click();
         assert.equal(await loc("html").getAttribute("lang"), lang);
@@ -52,10 +56,14 @@ try {
     await changeLanguage("en");
     // 暂停外部脚本，检查首屏语言和备用入口能否独立工作。
     await page.route("**/*.js", route => route.abort());
-    await page.goto("/homepage/#content-blog");
+    await page.goto("/#content-blog");
     assert.equal(await loc("header nav a").first().innerText(), "Home");
     assert(await loc("#content-blog").isVisible());
     await page.unroute("**/*.js");
+    await page.goto("/homepage/?from=bookmark#content-blog", { waitUntil: "commit" });
+    await page.waitForURL("/?from=bookmark#content-blog");
+    assert(await loc("#content-blog").isVisible());
+    assert(await loc("#content-web").isHidden());
     await page.goto("/about/");
     assert.equal(await loc("html").getAttribute("lang"), "en");
     assert.equal(await page.title(), "About | " + await loc("meta[name=author]").getAttribute("content"));
@@ -92,11 +100,21 @@ try {
     }
 
     const fallback = await browser.newPage({ baseURL, javaScriptEnabled: false });
-    await fallback.goto("/homepage/");
+    await fallback.goto("/");
     await fallback.locator("#tab-blog").click();
     assert(await fallback.locator("#content-blog").isVisible());
     await fallback.locator("#content-blog a[href='/blog/']").click();
     assert.equal(new URL(fallback.url()).pathname, "/blog/");
+    const post = fallback.locator("[data-blog-card] h2 a").first();
+    if (await post.count()) {
+        const list = await fallback.locator("section[aria-labelledby=blog-title]").boundingBox();
+        await post.click();
+        const article = await fallback.locator("article").boundingBox();
+        assert.equal(article.width, list.width);
+        assert.equal(article.x, list.x);
+        await fallback.setViewportSize({ width: 320, height: 680 });
+        assert(await fallback.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
     assert.deepEqual(errors, []);
     console.log("导航、侧栏、语言、搜索、分页及无脚本访问检查通过");
 } finally {

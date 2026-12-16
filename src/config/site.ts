@@ -7,7 +7,6 @@ interface SiteConfig {
   title: string;
   description: string;
   lang: string;
-  since: number;
   greeting: string;
   ogLocale: string;
 }
@@ -22,13 +21,12 @@ export const siteConfig: SiteConfig = {
   title: t("site.title", { author }),
   description: t("site.description", { author }),
   lang: 'zh-CN',
-  since: 2023,
   greeting: 'Welcome to my world.',
   ogLocale: 'zh_CN',
 };
 
 export const navLinks: NavLink[] = [
-  { text: 'nav.home', href: '/homepage/' },
+  { text: 'nav.home', href: '/' },
   { text: 'nav.blog', href: '/blog/' },
   { text: 'nav.about', href: '/about/' },
   { text: 'RSS', href: '/rss.xml' },
