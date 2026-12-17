@@ -275,6 +275,10 @@ try {
             assert.equal(await tagMarks.first().innerText(), englishTag);
             await changeLanguage("en");
             assert.equal(await tagMarks.count(), await highlighted.count());
+            const fragment = englishTag.slice(1, -1);
+            await blogSearch.fill(fragment.toUpperCase());
+            await checkSelectedTag();
+            assert.equal(await tagMarks.first().innerText(), fragment);
             await blogSearch.fill("");
             assert.equal(await loc("#blog-articles mark").count(), 0);
             await checkSelectedTag();
@@ -324,23 +328,37 @@ try {
         await changeLanguage("zh-CN");
     }
 
-    // 在测试响应中复制卡片，少量文章时也能验证分页，不写入博客或构建目录。
+    // 仅在测试响应中生成带混合语言标题的卡片，验证部分匹配和分页。
     await page.route("**/blog/?*", async route => {
         const response = await route.fetch();
         const html = await response.text();
-        const body = html.replace(/<article data-blog-card[\s\S]*?<\/article>/, card => card.repeat(pageSize + 1));
+        const body = html.replace(/<article data-blog-card[\s\S]*?<\/article>/, card => card
+            .replace(/(<h2\b[^>]*>\s*<a\b[^>]*>)[^<]*/, "$1测试文章标题 OpenAI AI，中文ai与 AI2 C++")
+            .replace(/(<\/h2>\s*<p\b[^>]*>)[^<]*/, "$1仅在简介中出现的关键词 AI")
+            .repeat(pageSize + 1));
         await route.fulfill({ response, body });
     });
     await page.goto("/blog/?page=1");
     if (await loc("[data-blog-card]").count()) {
         assert.equal(await loc("[data-blog-card]:visible").count(), pageSize);
-        const description = loc("[data-blog-card] p[data-search-field]").first();
+        const description = loc("[data-blog-card] h2 + p").first();
         const summary = await description.innerText();
         const href = await loc("[data-blog-card] h2 a").first().getAttribute("href");
-        const keyword = (await loc("[data-blog-card] h2").first().innerText()).slice(0, 4);
-        await loc("#blog-search").fill(summary.slice(0, 4));
-        assert.equal(await description.locator("mark").first().innerText(), summary.slice(0, 4).trim());
-        await loc("#blog-search").fill(keyword);
+        const input = loc("#blog-search");
+        await input.fill("仅在简介中出现");
+        assert(await loc("#blog-no-results").isVisible(), "文章简介不参与搜索");
+        await changeLanguage("en");
+        const title = loc("[data-blog-card] h2").first();
+        await input.fill("opena");
+        assert.equal(await title.locator("mark").innerText(), "OpenA");
+        await input.fill("aI");
+        assert.deepEqual(await title.locator("mark").allTextContents(), ["AI", "AI", "ai", "AI"]);
+        assert.equal(await description.locator("mark").count(), 0);
+        await input.fill("C++");
+        assert.equal(await title.locator("mark").innerText(), "C++");
+        await changeLanguage("zh-CN");
+        const keyword = "文章标";
+        await input.fill(keyword);
         assert.equal(await description.innerText(), summary);
         assert.equal(await loc("[data-blog-card] h2 a").first().getAttribute("href"), href);
         await loc("#blog-next").click();

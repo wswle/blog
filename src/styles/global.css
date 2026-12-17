@@ -1,4 +1,3 @@
-@import "@fontsource/chewy/latin-400.css";
 @import "tailwindcss/base";
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
@@ -60,6 +59,14 @@
     @media (prefers-reduced-transparency: reduce) {
         .glass-surface { background: #17181e; }
     }
+}
+
+@font-face {
+    font-family: "Chewy";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("@fontsource/chewy/files/chewy-latin-400-normal.woff2") format("woff2");
 }
 
 @font-face {
