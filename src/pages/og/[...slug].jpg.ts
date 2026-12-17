@@ -95,7 +95,7 @@ function wrapLines(text: string, size: number, maxWidth: number, maxLines: numbe
         const ellipsisWidth = measureText(ellipsis, size);
         let last = lines[lines.length - 1];
         while (last && measureText(last, size) + ellipsisWidth > maxWidth) {
-            last = last.slice(0, -1).trimEnd();
+            last = [...last].slice(0, -1).join("").trimEnd();
         }
         lines[lines.length - 1] = last + ellipsis;
     }

@@ -128,6 +128,10 @@ try {
     await checkFilterRows(1280, [5, 4]);
     await page.setViewportSize({ width: 320, height: 680 });
     const search = loc("#site-search");
+    const originalSites = await loc("#site-list").textContent();
+    for (const query of ["a", "ai", "a", ""]) await search.fill(query);
+    assert.equal(await loc("#site-list mark").count(), 0);
+    assert.equal(await loc("#site-list").textContent(), originalSites, "反复搜索后应完整还原网站文字");
     const domain = new URL(await loc("[data-site-card]").first().getAttribute("href")).hostname;
     await search.fill(domain);
     assert(await loc("[data-site-card]:visible mark:visible").count() > 0);
@@ -237,6 +241,11 @@ try {
             assert(!params().has("page"));
             assert(await loc("#blog-prev").isDisabled());
         }
+        for (const value of ["", "%20%20"]) {
+            await page.goto(`/blog/?q=${value}&from=bookmark#blog-title`);
+            assert.equal(page.url(), baseURL + "/blog/?from=bookmark#blog-title");
+            assert.equal(await loc("#blog-search").inputValue(), "");
+        }
         await page.goto("/blog/?page=999&q=no-matches-0716-audit");
         assert(!params().has("page"));
         assert.equal(params().get("q"), "no-matches-0716-audit");
@@ -248,6 +257,7 @@ try {
             await page.goto("/blog/?page=999&tag=" + encodeURIComponent(englishTag));
             assert.equal(params().get("tag"), originalTag);
             assert.equal(await loc("[data-tag-filter][aria-pressed=true]").getAttribute("data-tag-filter"), originalTag);
+            assert.equal(await tagButton.evaluate(button => getComputedStyle(button).backgroundColor), "rgba(255, 255, 255, 0.2)");
             const highlighted = loc('[data-blog-card]:visible [data-post-tag][aria-current="true"]');
             const checkSelectedTag = async () => {
                 const visible = await loc("[data-blog-card]:visible").count();
@@ -276,10 +286,42 @@ try {
             await checkSelectedTag();
             await loc("#clear-blog-filters").click();
             assert.equal(await highlighted.count(), 0);
+            await blogSearch.fill(englishTag);
+            await page.waitForURL(url => url.searchParams.get("q") === englishTag && !url.searchParams.has("tag"));
+            const beforeTag = page.url();
+            const documentStart = await page.evaluate(() => performance.timeOrigin);
+            await loc("[data-blog-card]:visible [data-post-tag]").getByText(englishTag, { exact: true }).first().click();
+            assert.equal(await page.evaluate(() => performance.timeOrigin), documentStart, "点击卡片标签不应重新加载页面");
+            assert.equal(params().get("tag"), originalTag);
+            assert.equal(params().get("q"), englishTag);
+            await checkSelectedTag();
+            await page.goBack();
+            assert.equal(page.url(), beforeTag);
+            assert.equal(await highlighted.count(), 0);
+            assert.equal(await blogSearch.inputValue(), englishTag);
             await changeLanguage("zh-CN");
         }
         await page.goto(articles[0]);
         await checkNav("/blog/");
+        // 模拟复制成功和被拒绝两条路径，不触发系统分享或覆盖真实剪贴板。
+        for (const [width, lang, allowed] of [[1280, "zh-CN", true], [320, "en", false]]) {
+            await page.setViewportSize({ width, height: 800 });
+            await changeLanguage(lang);
+            await page.evaluate(async allowed => {
+                Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
+                Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+                    async writeText() { if (!allowed) throw new Error("denied"); },
+                } });
+                await document.fonts.ready;
+            }, allowed);
+            const titleOffset = () => loc("article h1").evaluate(title => title.offsetTop);
+            const beforeShare = await titleOffset();
+            await loc("#share-article").click();
+            const key = allowed ? "article.linkCopied" : "article.copyAddress";
+            await loc(`#share-status[data-message="${key}"]`).waitFor();
+            assert.equal(await titleOffset(), beforeShare, "分享提示不能推移文章标题");
+        }
+        await changeLanguage("zh-CN");
     }
 
     // 在测试响应中复制卡片，少量文章时也能验证分页，不写入博客或构建目录。
@@ -340,7 +382,7 @@ try {
         assert(await fallback.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
     assert.deepEqual(errors, []);
-    console.log("首屏稳定性、导航、侧栏、双语排版、搜索高亮、分页、书签和无脚本访问检查通过");
+    console.log("首屏稳定性、导航、侧栏、双语排版、搜索高亮、标签筛选、分页、分享提示、书签和无脚本访问检查通过");
 } finally {
     await browser?.close();
     await server.stop();

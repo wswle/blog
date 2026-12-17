@@ -91,18 +91,18 @@ const messages = clientMessages(["web.single", "web.count"]);
     </p>
 </section>
 
-<style>
+<style is:global>
     .site-filters { container-type: inline-size; }
 
     /* 中等宽度每行最多五项，剩余空间由本行按钮均分。手机端使用三列网格。 */
-    [data-site-filter] { flex: 1 0 18%; }
+    .site-filters [data-site-filter] { flex: 1 0 18%; }
 
     /* 侧栏会改变可用宽度，按分类区本身的宽度决定何时能放下一整行。 */
     @container (min-width: 45rem) {
-        [data-site-filter]:lang(zh) { flex-basis: 0; }
+        .site-filters [data-site-filter]:lang(zh) { flex-basis: 0; }
     }
     @container (min-width: 62rem) {
-        [data-site-filter]:lang(en) { flex-basis: auto; }
+        .site-filters [data-site-filter]:lang(en) { flex-basis: auto; }
     }
 </style>
 
@@ -143,11 +143,12 @@ const messages = clientMessages(["web.single", "web.count"]);
     type SiteCard = typeof cards[number];
 
     function clearHighlights() {
+        const parents = new Set<Node>();
         for (const mark of list.querySelectorAll("mark")) {
-            const parent = mark.parentNode!;
+            parents.add(mark.parentNode!);
             mark.replaceWith(mark.textContent ?? "");
-            parent.normalize();
         }
+        for (const parent of parents) parent.normalize();
         for (const item of cards) {
             if (!item.detail.hidden) {
                 item.detail.hidden = true;

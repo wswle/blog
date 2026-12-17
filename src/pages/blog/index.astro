@@ -1,4 +1,5 @@
 ---
+import { transform } from "esbuild";
 import PostDate from "../../components/PostDate.astro";
 import Layout from "../../layouts/Layout.astro";
 import Label from "../../components/Label.astro";
@@ -6,8 +7,11 @@ import { clientMessages, tagKey, translatedAttribute } from "../../i18n";
 import { validateTranslations } from "../../i18n/validate";
 import { getPosts, readingMinutes } from "../../utils/blog";
 import PostTags from "../../components/PostTags.astro";
-import archiveScript from "../../scripts/blog-archive.js?raw";
+import archiveSource from "../../scripts/blog-archive.js?raw";
 
+const archiveScript = import.meta.env.PROD
+    ? (await transform(archiveSource, { minify: true, target: "es2020" })).code.trim()
+    : archiveSource;
 const posts = await getPosts();
 const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((a, b) => a.localeCompare(b, "zh-CN"));
 const pageSize = 6;
@@ -71,26 +75,26 @@ if (import.meta.env.PROD) validateTranslations(tags);
     </Fragment>
 </Layout>
 
-<style>
+<style is:global>
     /* 跨语言命中时同时显示原标签和命中的译名。 */
-    #blog-articles :global([data-post-tag] > span) { display: inline-flex; flex-wrap: wrap; column-gap: .375rem; }
-    #blog-articles :global([data-post-tag] [data-ui]:has(mark)) { display: inline; }
+    #blog-articles [data-post-tag] > span { display: inline-flex; flex-wrap: wrap; column-gap: .375rem; }
+    #blog-articles [data-post-tag] [data-ui]:has(mark) { display: inline; }
 
     .blog-tags { container-type: inline-size; }
     /* 先为完整标签留出宽度，再把每行剩余的空间分给按钮。 */
-    [data-tag-filter] { flex: 1 0 auto; min-width: 12%; max-width: 100%; overflow-wrap: anywhere; }
-    [data-tag-filter]:lang(zh) { flex-basis: 0; }
-    [data-tag-filter][aria-pressed="true"] {
+    .blog-tags [data-tag-filter] { flex: 1 0 auto; min-width: 12%; max-width: 100%; overflow-wrap: anywhere; }
+    .blog-tags [data-tag-filter]:lang(zh) { flex-basis: 0; }
+    .blog-tags [data-tag-filter][aria-pressed="true"] {
         @apply border-white/25 bg-white/20 text-white;
     }
 
     /* 窄屏末行若只剩一项，将它与上一行的短标签一起排。 */
     @container (width < 24rem) {
-        [data-tag-filter] { min-width: 24%; }
+        .blog-tags [data-tag-filter] { min-width: 24%; }
         .blog-tags:has(> :last-child:nth-child(3n + 1)) > :nth-last-child(-n + 4) { min-width: 22%; }
     }
     @container (24rem <= width < 36rem) {
-        [data-tag-filter] { min-width: 20%; }
+        .blog-tags [data-tag-filter] { min-width: 20%; }
         .blog-tags:has(> :last-child:nth-child(4n + 1)) > :nth-last-child(-n + 5) { min-width: 17%; }
     }
 </style>
