@@ -24,58 +24,60 @@ if (import.meta.env.PROD) validateTranslations(tags);
 <Layout titleKey="blog.title" descriptionKey="blog.description" contentWidth="wide">
     <Fragment slot="content">
     <section class="w-full rounded-[28px] border border-white/10 bg-zinc-950/80 p-5 shadow-xl sm:p-8 md:px-10 md:py-10" aria-labelledby="blog-title">
-        <a href="/" class="text-sm text-zinc-300 hover:text-white">← <Label id="nav.back" /></a>
-        <h1 id="blog-title" class="mt-4 text-4xl font-bold text-white sm:mt-6"><Label id="nav.blog" /></h1>
-        <p class="mt-2 text-zinc-300 sm:mt-3"><Label id="blog.intro" /></p>
+        <a href="/" class="text-xs text-zinc-300 hover:text-white sm:text-sm">← <Label id="nav.back" /></a>
+        <h1 id="blog-title" class="mt-4 text-2xl font-bold text-white sm:mt-6 sm:text-3xl lg:text-4xl"><Label id="nav.blog" /></h1>
+        <p class="mt-2 text-sm leading-6 text-zinc-300 sm:mt-3 sm:text-base sm:leading-7 lg:text-lg"><Label id="blog.intro" /></p>
 
         {posts.length > 0 && (
             <div hidden class="mt-5 flex flex-wrap gap-x-2 gap-y-3 sm:mt-7 sm:gap-x-3 sm:gap-y-4 [&[hidden]]:hidden" data-blog-filter data-page-size={pageSize} data-messages={messages}>
                 <label class="sr-only" for="blog-search"><Label id="blog.search" /></label>
-                <input id="blog-search" type="search" autocomplete="off" {...translatedAttribute("placeholder", "blog.placeholder")} class="min-h-11 w-full min-w-0 rounded-xl border border-white/15 bg-white/5 px-4 text-sm text-white placeholder:text-zinc-400 focus:border-pink-300/60 focus:outline-none focus:ring-2 focus:ring-pink-300/20 sm:w-auto sm:flex-1" />
+                <input id="blog-search" type="search" autocomplete="off" {...translatedAttribute("placeholder", "blog.placeholder")} class="min-h-9 w-full min-w-0 rounded-xl border border-white/15 bg-white/5 px-3.5 text-sm text-white placeholder:text-zinc-400 focus:border-pink-300/60 focus:outline-none focus:ring-2 focus:ring-pink-300/20 sm:min-h-10 sm:w-auto sm:flex-1 sm:px-4 lg:min-h-11 lg:text-base" />
                 {tags.length > 0 && (
                     <button type="button" id="blog-tag-toggle" aria-controls="blog-tags" aria-expanded="false" {...translatedAttribute("title", "blog.filter")}
-                        class="group peer flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/5 px-3 text-sm text-zinc-200 transition aria-expanded:border-white/30 data-[filtered]:bg-white/20 data-[filtered]:text-white sm:hidden">
+                        class="group peer flex min-h-9 min-w-0 flex-1 items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/5 px-3 text-xs text-zinc-200 transition aria-expanded:border-white/30 data-[filtered]:bg-white/20 data-[filtered]:text-white sm:hidden">
                         <span id="blog-current-tag" class="[overflow-wrap:anywhere]"></span>
                         <Icon icon={faChevronDown} class="text-xs transition-transform group-aria-expanded:rotate-180" />
                     </button>
                 )}
-                <button type="button" id="clear-blog-filters" hidden class="min-h-11 rounded-xl border border-white/15 bg-white/5 px-3 text-sm text-zinc-200 transition hover:bg-white/10 sm:px-4"><Label id="filter.clear" /></button>
+                <button type="button" id="clear-blog-filters" hidden class="min-h-9 rounded-xl border border-white/15 bg-white/5 px-3 text-xs text-zinc-200 transition hover:bg-white/10 sm:min-h-10 sm:px-3.5 sm:text-sm lg:min-h-11 lg:px-4"><Label id="filter.clear" /></button>
                 {tags.length > 0 && (
                     <div id="blog-tags" class="blog-tags flex w-full flex-wrap gap-2 max-sm:peer-aria-[expanded=false]:hidden" role="group" {...translatedAttribute("aria-label", "blog.filter")}>
-                        <button type="button" data-tag-filter="all" aria-pressed="true" class="filter-pill group"><Label id="filter.all" /><span class="ml-1.5 text-xs text-zinc-400 group-aria-pressed:text-zinc-300">{posts.length}</span></button>
+                        <button type="button" data-tag-filter="all" aria-pressed="true" class="filter-pill group !min-h-9 !py-1.5 !text-xs sm:!min-h-9 sm:!py-1.5 sm:!text-sm lg:!min-h-10 lg:!py-1.5 lg:!text-base"><Label id="filter.all" /><span class="ml-1.5 text-[11px] text-zinc-400 group-aria-pressed:text-zinc-300 sm:text-xs">{posts.length}</span></button>
                         {tags.map((tag) => (
-                            <button type="button" data-tag-filter={tag} aria-pressed="false" class="filter-pill"><Label id={tagKey(tag)} /></button>
+                            <button type="button" data-tag-filter={tag} aria-pressed="false" class="filter-pill !min-h-9 !py-1.5 !text-xs sm:!min-h-9 sm:!py-1.5 sm:!text-sm lg:!min-h-10 lg:!py-1.5 lg:!text-base"><Label id={tagKey(tag)} /></button>
                         ))}
                     </div>
                 )}
-                <p id="blog-result-count" tabindex="-1" class="min-h-4 w-full text-xs text-zinc-400" aria-live="polite"></p>
+                <p id="blog-result-count" tabindex="-1" class="min-h-4 w-full text-xs text-zinc-400 sm:text-sm" aria-live="polite"></p>
             </div>
         )}
         {posts.length > 0 && (
-            <noscript><p class="mt-5 text-xs text-zinc-400"><Label id={posts.length === 1 ? "blog.single" : "blog.total"} values={{ total: posts.length }} /></p></noscript>
+            <noscript><p class="mt-5 text-xs text-zinc-400 sm:text-sm"><Label id={posts.length === 1 ? "blog.single" : "blog.total"} values={{ total: posts.length }} /></p></noscript>
         )}
 
         <div id="blog-articles" class="mt-5 space-y-4">
             <!-- 分段收到 HTML 时也先隐藏未筛选的列表。禁用脚本时展示全部文章。 -->
             <script is:inline hidden>document.getElementById("blog-articles").hidden = true;</script>
             {posts.length ? posts.map((post) => (
-                <article data-blog-card class="rounded-2xl border border-white/10 bg-zinc-950/75 p-5 transition hover:border-pink-300/40 sm:p-6">
-                    <p class="text-sm text-zinc-400">
+                <article data-blog-card class="grid grid-cols-1 grid-rows-[auto_auto_auto_2rem] rounded-2xl border border-white/10 bg-zinc-950/75 px-5 py-6 transition hover:border-pink-300/40 sm:px-6 [&[hidden]]:hidden">
+                    <p class="truncate text-xs text-zinc-400 sm:text-sm">
                         <PostDate date={post.data.pubDate} /> · <Label id="article.reading" values={{ minutes: readingMinutes(post.body ?? "") }} />
                     </p>
-                    <h2 lang="zh-CN" class="mt-2 text-xl font-semibold text-white"><a data-search-field class="hover:text-pink-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-300" href={`/blog/${post.slug}/`}>{post.data.title}</a></h2>
-                    <p lang="zh-CN" class="mt-2 font-body leading-7 text-zinc-300">{post.data.description}</p>
-                    <PostTags class="mt-4" tags={post.data.tags} />
+                    <h2 lang="zh-CN" class="mt-2 text-base font-semibold text-white sm:text-lg lg:text-xl">
+                        <a data-search-field class="block truncate hover:text-pink-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-300" href={`/blog/${post.slug}/`} title={post.data.title}>{post.data.title}</a>
+                    </h2>
+                    <p lang="zh-CN" class="blog-summary mb-4 mt-2 line-clamp-2 h-12 font-body text-sm leading-6 text-zinc-300 [overflow-wrap:anywhere] sm:h-14 sm:text-base sm:leading-7 lg:h-16 lg:text-lg lg:leading-8" title={post.data.description}>{post.data.description}</p>
+                    <PostTags class="!flex-nowrap whitespace-nowrap" tags={post.data.tags} />
                 </article>
             )) : (
-                <p class="rounded-xl border border-dashed border-white/20 p-8 text-center text-zinc-300"><Label id="blog.none" /></p>
+                <p class="rounded-xl border border-dashed border-white/20 p-8 text-center text-sm text-zinc-300 sm:text-base"><Label id="blog.none" /></p>
             )}
-            <p id="blog-no-results" class="hidden rounded-2xl border border-dashed border-white/20 p-8 text-center text-zinc-300" role="status"><Label id="blog.noResults" /></p>
+            <p id="blog-no-results" class="hidden rounded-2xl border border-dashed border-white/20 p-8 text-center text-sm text-zinc-300 sm:text-base" role="status"><Label id="blog.noResults" /></p>
         </div>
-        <nav id="blog-pages" hidden {...translatedAttribute("aria-label", "blog.pages")} class="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm [&[hidden]]:hidden">
-            <button type="button" id="blog-prev" class="min-h-11 rounded-xl border border-white/20 px-3 hover:border-pink-200 disabled:opacity-40"><Label id="blog.prev" /></button>
+        <nav id="blog-pages" hidden {...translatedAttribute("aria-label", "blog.pages")} class="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm [&[hidden]]:hidden">
+            <button type="button" id="blog-prev" class="min-h-9 rounded-xl border border-white/20 px-2.5 hover:border-pink-200 disabled:opacity-40 sm:min-h-10 sm:px-3 lg:min-h-11 lg:px-4"><Label id="blog.prev" /></button>
             <span id="blog-page-number" aria-live="polite"></span>
-            <button type="button" id="blog-next" class="min-h-11 rounded-xl border border-white/20 px-3 hover:border-pink-200 disabled:opacity-40"><Label id="blog.next" /></button>
+            <button type="button" id="blog-next" class="min-h-9 rounded-xl border border-white/20 px-2.5 hover:border-pink-200 disabled:opacity-40 sm:min-h-10 sm:px-3 lg:min-h-11 lg:px-4"><Label id="blog.next" /></button>
         </nav>
         <!-- 在解析文章卡片后立即恢复书签位置，不等待外部模块。 -->
         <script is:inline set:html={archiveScript}></script>
@@ -84,8 +86,18 @@ if (import.meta.env.PROD) validateTranslations(tags);
 </Layout>
 
 <style is:global>
-    /* 跨语言命中时同时显示原标签和命中的译名。 */
-    #blog-articles [data-post-tag] > span { display: inline-flex; flex-wrap: wrap; column-gap: .375rem; }
+    /* 只让摘要下半部分的文字绕开右侧留白，第一行仍占满整行。 */
+    .blog-summary::before {
+        content: "";
+        float: right;
+        width: clamp(1em, 8%, 2em);
+        height: 100%;
+        shape-outside: inset(50% 0 0);
+    }
+
+    /* 跨语言命中时，原标签和译名共用卡片预留的单行。 */
+    #blog-articles [data-post-tag] { overflow: hidden; }
+    #blog-articles [data-post-tag] > span { display: inline-flex; column-gap: .375rem; }
     #blog-articles [data-post-tag] [data-ui]:has(mark) { display: inline; }
 
     .blog-tags { container-type: inline-size; }

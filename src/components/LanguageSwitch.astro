@@ -1,11 +1,11 @@
 ---
 import { packs, translatedAttribute } from "../i18n";
 
-const buttonClass = "min-h-9 min-w-10 rounded-full border border-transparent [text-shadow:inherit] transition-colors hover:border-white/60 aria-pressed:border-pink-300/80 aria-pressed:text-pink-200";
+const buttonClass = "min-h-7 min-w-8 rounded-full border border-transparent px-1.5 [text-shadow:inherit] transition-colors hover:border-white/60 aria-pressed:border-pink-300/80 aria-pressed:text-pink-200 sm:min-h-8 sm:min-w-9 sm:px-2 lg:min-h-9 lg:min-w-10";
 ---
 
 <div id="language-switch" role="group" {...translatedAttribute("aria-label", "language.label")}
-    class="glass-surface inline-flex shrink-0 rounded-full p-0.5 font-body text-xs font-semibold text-white">
+    class="glass-surface inline-flex shrink-0 rounded-full p-0.5 font-body text-[11px] font-semibold text-white sm:text-xs lg:text-sm">
     <button type="button" lang="zh-CN" data-locale="zh-CN" aria-pressed="true"
         class={buttonClass}>{packs["zh-CN"]["language.zh"]}</button>
     <button type="button" lang="en" data-locale="en" aria-label="English" aria-pressed="false"

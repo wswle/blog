@@ -1,7 +1,7 @@
 ---
 import PostDate from "../../components/PostDate.astro";
 import { render, type CollectionEntry } from "astro:content";
-import { faShareNodes } from "@fortawesome/free-solid-svg-icons";
+import { faCircleHalfStroke, faShareNodes } from "@fortawesome/free-solid-svg-icons";
 import Icon from "../../components/Icon.astro";
 import PostTags from "../../components/PostTags.astro";
 import { clientMessages, translatedAttribute } from "../../i18n";
@@ -39,49 +39,66 @@ const messages = clientMessages([
     image={heroImage || `/og/${post.slug}.jpg`} published={pubDate} updated={updatedDate}>
     <Fragment slot="content">
         <div id="reading-progress" aria-hidden="true" class="fixed inset-x-0 top-0 z-50 h-1 origin-left scale-x-0 bg-gradient-to-r from-purple-400 to-pink-300"></div>
-        <article data-messages={messages} class="w-full min-w-0 rounded-[28px] border border-white/10 bg-zinc-950/85 p-5 shadow-xl [overflow-wrap:anywhere] sm:p-8 md:p-10">
-            <a href="/blog/" class="text-sm text-zinc-300 hover:text-white">← <Label id="article.all" /></a>
-            <header class="mb-7 mt-6 border-b border-white/10 pb-7">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <p class="text-sm leading-6 text-zinc-300">
-                        <PostDate date={pubDate} />
-                        {updatedDate && <> · <Label id="article.updated" /> <PostDate date={updatedDate} /></>}
-                        · <Label id="article.reading" values={{ minutes: readingMinutes(post.body ?? "") }} />
-                    </p>
-                    <button id="share-article" type="button" data-title={title}
-                        class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 text-sm text-zinc-200 hover:border-pink-300/40 hover:bg-white/10">
-                        <Icon icon={faShareNodes} /><Label id="article.share" />
-                    </button>
+        <article id="post-article" data-theme="glass" data-messages={messages} class="article-glass glass-surface w-full min-w-0 rounded-[28px] p-5 [overflow-wrap:anywhere] sm:p-8 md:p-10">
+            <script is:inline>
+                try {
+                    if (localStorage.getItem("iamwle:article-theme") === "dark") {
+                        document.getElementById("post-article").dataset.theme = "dark";
+                    }
+                } catch {}
+            </script>
+            <header class="article-divider mb-7 border-b border-pink-300/60 pb-7">
+                <div class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 sm:gap-x-6">
+                    <div class="min-w-0">
+                        <a href="/blog/" class="article-meta inline-block text-xs text-white/90 hover:text-pink-200 sm:text-sm">← <Label id="article.all" /></a>
+                        <p class="article-meta mt-3 text-xs leading-5 text-white/90 sm:mt-5 sm:text-sm sm:leading-6">
+                            <PostDate date={pubDate} />
+                            {updatedDate && <> · <Label id="article.updated" /> <PostDate date={updatedDate} /></>}
+                            · <Label id="article.reading" values={{ minutes: readingMinutes(post.body ?? "") }} />
+                        </p>
+                    </div>
+                    <div class="relative flex shrink-0 flex-col items-stretch gap-1.5 sm:gap-2">
+                        <button id="article-theme-toggle" type="button" hidden aria-pressed="false" {...translatedAttribute("title", "article.themeSwitch")}
+                            class="article-action inline-flex min-h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-white/30 bg-zinc-950/65 px-2.5 text-xs text-white shadow-md [text-shadow:none] transition-colors hover:border-pink-300/80 hover:bg-zinc-950/85 hover:text-pink-200 sm:min-h-9 sm:gap-2 sm:px-3.5 sm:text-sm [&[hidden]]:hidden">
+                            <Icon icon={faCircleHalfStroke} />
+                            <span data-theme-label="glass"><Label id="article.themeDark" /></span>
+                            <span data-theme-label="dark"><Label id="article.themeGlass" /></span>
+                        </button>
+                        <button id="share-article" type="button" data-title={title}
+                            class="article-action inline-flex min-h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-white/30 bg-zinc-950/65 px-2.5 text-xs text-white shadow-md [text-shadow:none] transition-colors hover:border-pink-300/80 hover:bg-zinc-950/85 hover:text-pink-200 sm:min-h-9 sm:gap-2 sm:px-3.5 sm:text-sm">
+                            <Icon icon={faShareNodes} /><Label id="article.share" />
+                        </button>
+                        <span id="share-status" class="pointer-events-none absolute right-0 top-full mt-1 whitespace-nowrap text-xs leading-4 text-pink-200 sm:mt-1.5 sm:text-sm" role="status"></span>
+                    </div>
                 </div>
-                <span id="share-status" class="block min-h-4 text-sm leading-4 text-pink-200" role="status"></span>
-                <h1 lang="zh-CN" class="text-3xl font-bold leading-tight text-white sm:text-4xl">{title}</h1>
-                <p lang="zh-CN" class="mt-4 font-body leading-7 text-zinc-300 sm:text-lg">{description}</p>
+                <h1 lang="zh-CN" class="mt-4 text-2xl font-bold leading-snug text-white sm:mt-3 sm:text-3xl sm:leading-tight lg:text-4xl">{title}</h1>
+                <p lang="zh-CN" class="article-desc mt-3 font-body text-sm leading-6 text-white/95 sm:text-base sm:leading-7 lg:text-lg lg:leading-8">{description}</p>
                 <PostTags class="mt-5" tags={tags} />
             </header>
 
             {outline.length > 0 && (
-                <details class="mb-7 rounded-2xl border border-white/10 bg-white/5 px-5 py-3" open>
-                    <summary class="cursor-pointer leading-7 text-pink-200"><Label id="article.contents" /></summary>
-                    <nav {...translatedAttribute("aria-label", "article.contents")} class="mt-2 flex flex-col font-body text-sm text-zinc-200">
+                <details class="article-toc glass-surface mb-7 rounded-2xl px-4 py-3 sm:px-5" open>
+                    <summary class="cursor-pointer text-sm leading-7 text-pink-200 sm:text-base"><Label id="article.contents" /></summary>
+                    <nav {...translatedAttribute("aria-label", "article.contents")} class="mt-1.5 flex flex-col font-body text-xs text-white sm:mt-2 sm:text-sm">
                         {outline.map(heading => (
-                            <a lang="zh-CN" href={`#${heading.slug}`} class:list={["py-2 hover:text-pink-300", heading.depth === 3 && "pl-5"]}>{heading.text}</a>
+                            <a lang="zh-CN" href={`#${heading.slug}`} class:list={["py-1.5 hover:text-pink-200 sm:py-2", heading.depth === 3 && "pl-4 sm:pl-5"]}>{heading.text}</a>
                         ))}
                     </nav>
                 </details>
             )}
-            <div id="post-body" lang="zh-CN" class="prose prose-invert max-w-none font-body leading-8 prose-headings:scroll-mt-8 prose-a:text-pink-300 prose-a:decoration-pink-300/50 prose-strong:text-white">
+            <div id="post-body" lang="zh-CN" class="prose prose-sm prose-invert max-w-none font-body leading-7 text-white sm:prose-base sm:leading-8 lg:prose-lg prose-headings:scroll-mt-8 prose-headings:text-white prose-p:text-white prose-li:text-white prose-a:text-pink-200 prose-a:decoration-pink-200/70 prose-strong:text-white prose-blockquote:border-pink-300/60 prose-blockquote:text-white/95 prose-hr:border-pink-300/60 prose-thead:border-pink-300/55 prose-tr:border-pink-300/35 prose-th:text-white prose-td:text-white">
                 <Content />
             </div>
             {(previous || next) && (
-                <nav {...translatedAttribute("aria-label", "article.more")} class="mt-10 grid gap-4 border-t border-white/15 pt-6 sm:grid-cols-2">
+                <nav {...translatedAttribute("aria-label", "article.more")} class="article-divider mt-10 grid gap-4 border-t border-pink-300/60 pt-6 text-sm sm:grid-cols-2 sm:text-base">
                     {previous && (
-                        <a rel="prev" href={`/blog/${previous.slug}/`} class="hover:text-pink-200">
-                            <span class="mb-2 block text-sm text-zinc-400">← <Label id="article.prev" /></span><span lang="zh-CN">{previous.data.title}</span>
+                        <a rel="prev" href={`/blog/${previous.slug}/`} class="text-white hover:text-pink-200">
+                            <span class="article-muted mb-1.5 block text-xs text-white/80 sm:mb-2 sm:text-sm">← <Label id="article.prev" /></span><span lang="zh-CN">{previous.data.title}</span>
                         </a>
                     )}
                     {next && (
-                        <a rel="next" href={`/blog/${next.slug}/`} class="text-right hover:text-pink-200 sm:col-start-2">
-                            <span class="mb-2 block text-sm text-zinc-400"><Label id="article.next" /> →</span><span lang="zh-CN">{next.data.title}</span>
+                        <a rel="next" href={`/blog/${next.slug}/`} class="text-right text-white hover:text-pink-200 sm:col-start-2">
+                            <span class="article-muted mb-1.5 block text-xs text-white/80 sm:mb-2 sm:text-sm"><Label id="article.next" /> →</span><span lang="zh-CN">{next.data.title}</span>
                         </a>
                     )}
                 </nav>
@@ -91,9 +108,174 @@ const messages = clientMessages([
 </Layout>
 
 <style>
-    #post-body :global(.code-block) { position: relative; margin-block: 1.5rem; }
-    #post-body :global(.code-block pre) { margin: 0; padding-top: 2.75rem; }
-    #post-body :global(pre) { max-width: 100%; overflow: auto; border: 1px solid rgb(255 255 255 / 12%); border-radius: 0.875rem; }
+    .article-glass[data-theme="dark"] [data-theme-label="glass"],
+    .article-glass:not([data-theme="dark"]) [data-theme-label="dark"] {
+        display: none;
+    }
+    .article-glass[data-theme="dark"] {
+        background: rgb(9 9 11 / 85%);
+        border-color: rgb(255 255 255 / 12%);
+        text-shadow: none;
+        box-shadow: 0 20px 25px -5px rgb(0 0 0 / 40%), 0 8px 10px -6px rgb(0 0 0 / 35%);
+    }
+    .article-glass[data-theme="dark"]::before,
+    .article-glass[data-theme="dark"] .article-toc::before {
+        display: none;
+    }
+    .article-glass:not([data-theme="dark"]) .article-toc {
+        border-color: rgb(255 255 255 / 32%);
+        background: linear-gradient(150deg, rgb(255 255 255 / 11%) 0%, rgb(255 255 255 / 3%) 48%, rgb(196 225 255 / 8%) 100%);
+        box-shadow:
+            inset 0 1px 2px rgb(255 255 255 / 42%),
+            inset 0 -2px 6px rgb(196 225 255 / 18%),
+            0 12px 28px rgb(8 19 35 / 24%),
+            0 2px 6px rgb(8 19 35 / 16%);
+    }
+    .article-glass[data-theme="dark"] .article-toc {
+        background: rgb(255 255 255 / 5%);
+        border-color: rgb(255 255 255 / 10%);
+        box-shadow: none;
+    }
+    .article-glass[data-theme="dark"] .article-toc nav {
+        color: #e4e4e7;
+    }
+    .article-glass[data-theme="dark"] .article-action {
+        border-color: rgb(255 255 255 / 18%);
+        background: rgb(255 255 255 / 6%);
+        color: #e4e4e7;
+        box-shadow: none;
+    }
+    .article-glass[data-theme="dark"] .article-action:hover {
+        border-color: rgb(249 168 212 / 50%);
+        background: rgb(255 255 255 / 12%);
+        color: #fbcfe8;
+    }
+    .article-glass[data-theme="dark"] .article-divider {
+        border-color: rgb(255 255 255 / 12%);
+    }
+    .article-glass[data-theme="dark"] #post-body :global(hr),
+    .article-glass[data-theme="dark"] #post-body :global(thead),
+    .article-glass[data-theme="dark"] #post-body :global(tr),
+    .article-glass[data-theme="dark"] #post-body :global(blockquote) {
+        border-color: rgb(255 255 255 / 15%);
+    }
+    .article-glass[data-theme="dark"] .article-meta,
+    .article-glass[data-theme="dark"] .article-desc {
+        color: #d4d4d8;
+    }
+    .article-glass[data-theme="dark"] .article-muted {
+        color: #a1a1aa;
+    }
+    .article-glass[data-theme="dark"] #post-body,
+    .article-glass[data-theme="dark"] #post-body :global(p),
+    .article-glass[data-theme="dark"] #post-body :global(li),
+    .article-glass[data-theme="dark"] #post-body :global(td),
+    .article-glass[data-theme="dark"] #post-body :global(blockquote) {
+        color: #d4d4d8;
+    }
+    .article-glass[data-theme="dark"] #post-body :global(a) {
+        color: #f9a8d4;
+    }
+    .article-glass :global([data-post-tag]) {
+        border: 1px solid rgb(255 255 255 / 22%);
+        background: rgb(9 9 11 / 25%);
+        color: white;
+    }
+    .article-glass :global([data-post-tag]:hover) {
+        border-color: rgb(249 168 212 / 60%);
+        color: #fbcfe8;
+    }
+    .article-glass[data-theme="dark"] :global([data-post-tag]) {
+        border-color: transparent;
+        background: rgb(255 255 255 / 10%);
+        color: #e4e4e7;
+    }
+    .article-glass[data-theme="dark"] :global([data-post-tag]:hover) {
+        background: rgb(249 168 212 / 20%);
+        color: #fbcfe8;
+    }
+    #post-body :global(.code-block) {
+        position: relative;
+        margin-block: 1.5rem;
+        border-radius: 0.875rem;
+        border: 1px solid rgb(255 255 255 / 34%);
+        background: linear-gradient(150deg, rgb(255 255 255 / 12%) 0%, rgb(255 255 255 / 3%) 46%, rgb(196 225 255 / 9%) 100%);
+        box-shadow:
+            inset 0 1px 2px rgb(255 255 255 / 46%),
+            inset 0 -2px 6px rgb(196 225 255 / 20%),
+            0 14px 30px rgb(8 19 35 / 26%),
+            0 2px 8px rgb(8 19 35 / 18%);
+    }
+    #post-body :global(.code-block::before) {
+        content: "";
+        position: absolute;
+        inset: -1px;
+        border-radius: inherit;
+        padding: 1px;
+        background: linear-gradient(145deg, rgb(255 255 255 / 90%), transparent 34%, transparent 66%, rgb(224 242 254 / 80%));
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+    }
+    #post-body :global(.code-block pre) {
+        margin: 0;
+        padding-top: 2.75rem;
+        border: 0;
+        box-shadow: none;
+        background-color: transparent !important;
+    }
+    #post-body :global(pre) {
+        max-width: 100%;
+        overflow: auto;
+        background-color: transparent !important;
+        border: 1px solid rgb(255 255 255 / 30%);
+        border-radius: 0.875rem;
+        box-shadow:
+            inset 0 1px 2px rgb(255 255 255 / 42%),
+            inset 0 -2px 6px rgb(196 225 255 / 18%),
+            0 12px 28px rgb(8 19 35 / 24%);
+        text-shadow: 0 1px 2px #060911, 0 0 4px #060911, 0 0 7px rgb(6 9 17 / 80%);
+    }
+    #post-body :global(pre code) {
+        color: #ffffff;
+    }
+    .article-glass[data-theme="dark"] #post-body :global(.code-block) {
+        border-color: rgb(255 255 255 / 12%);
+        background: rgb(24 24 27 / 90%);
+        box-shadow: none;
+    }
+    .article-glass[data-theme="dark"] #post-body :global(.code-block::before) {
+        display: none;
+    }
+    .article-glass[data-theme="dark"] #post-body :global(pre) {
+        background-color: rgb(24 24 27 / 90%) !important;
+        border-color: rgb(255 255 255 / 12%);
+        box-shadow: none;
+        text-shadow: none;
+    }
+    .article-glass[data-theme="dark"] #post-body :global(.code-block pre) {
+        background-color: transparent !important;
+        border: 0;
+    }
+    @media (prefers-reduced-transparency: reduce) {
+        #post-body :global(.code-block),
+        #post-body :global(pre) {
+            background: #17181e !important;
+            text-shadow: none;
+        }
+        #post-body :global(.code-block::before) {
+            display: none;
+        }
+    }
+    #post-body :global(:not(pre) > code) {
+        border-radius: 0.375rem;
+        background: rgb(9 9 11 / 55%);
+        padding: 0.125rem 0.375rem;
+        color: #fbcfe8;
+        text-shadow: none;
+    }
     #post-body :global(table) { display: block; overflow-x: auto; }
     #post-body :global(img) { height: auto; border-radius: 12px; }
 </style>
@@ -109,7 +291,29 @@ const messages = clientMessages([
         | "article.linkCopied"
         | "article.copyAddress";
 
-    const article = document.querySelector("article")!;
+    const article = document.querySelector<HTMLElement>("#post-article")!;
+    const themeToggle = document.querySelector<HTMLButtonElement>("#article-theme-toggle");
+    const themeStorageKey = "iamwle:article-theme";
+    if (themeToggle) {
+        const applyTheme = (theme: "glass" | "dark") => {
+            article.dataset.theme = theme;
+            themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
+        };
+        themeToggle.hidden = false;
+        applyTheme(article.dataset.theme === "dark" ? "dark" : "glass");
+        themeToggle.addEventListener("click", () => {
+            const next = article.dataset.theme === "dark" ? "glass" : "dark";
+            applyTheme(next);
+            try { localStorage.setItem(themeStorageKey, next); } catch {}
+        });
+        window.addEventListener("storage", event => {
+            if (event.key === themeStorageKey) applyTheme(event.newValue === "dark" ? "dark" : "glass");
+        });
+        window.addEventListener("pageshow", event => {
+            if (!event.persisted) return;
+            try { applyTheme(localStorage.getItem(themeStorageKey) === "dark" ? "dark" : "glass"); } catch {}
+        });
+    }
     const t = createClientTranslator<ArticleMessageKey>(article);
     const progress = document.getElementById("reading-progress")!;
     const share = document.querySelector<HTMLButtonElement>("#share-article")!;
@@ -154,7 +358,7 @@ const messages = clientMessages([
         const button = document.createElement("button");
         button.type = "button";
         message(button, "article.copy");
-        button.className = "absolute right-2.5 top-2.5 z-10 inline-flex min-h-8 items-center rounded-md border border-white/15 bg-zinc-900/90 px-2.5 text-xs text-zinc-200 transition hover:border-pink-300/60 hover:text-pink-200";
+        button.className = "absolute right-2.5 top-2.5 z-10 inline-flex min-h-8 items-center rounded-md border border-white/25 bg-zinc-950/75 px-2.5 text-xs text-white [text-shadow:none] transition hover:border-pink-300/80 hover:text-pink-200";
         button.setAttribute("aria-live", "polite");
         wrapper.append(button);
         let timer: number | undefined;

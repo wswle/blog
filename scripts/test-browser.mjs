@@ -230,6 +230,54 @@ try {
         const tagToggle = loc("#blog-tag-toggle");
         const clear = loc("#clear-blog-filters");
         await page.goto("/blog/");
+        const cardHeights = new Map();
+        for (const lang of ["en", "zh-CN"]) {
+            await changeLanguage(lang);
+            await page.evaluate(() => document.fonts.ready);
+            for (const width of [320, 390, 535, 768, 1236, 1440]) {
+                await page.setViewportSize({ width, height: 800 });
+                const tier = width < 640 ? "mobile" : width < 1024 ? "tablet" : "desktop";
+                if (!cardHeights.has(tier)) cardHeights.set(tier, new Set());
+                const heights = await loc("[data-blog-card]:visible").evaluateAll(cards => cards.map(card => {
+                    const title = getComputedStyle(card.querySelector("h2 a"));
+                    const summary = getComputedStyle(card.querySelector("h2 + p"));
+                    if (title.whiteSpace !== "nowrap" || title.textOverflow !== "ellipsis" || title.overflow !== "hidden") {
+                        throw new Error("博客卡片标题应单行省略");
+                    }
+                    if (summary.webkitLineClamp !== "2" || parseFloat(summary.height) !== 2 * parseFloat(summary.lineHeight)) {
+                        throw new Error("博客卡片摘要应保留两行高度，超出部分省略");
+                    }
+                    if (title.width !== summary.width) {
+                        throw new Error("摘要第一行应与标题同宽");
+                    }
+                    return card.getBoundingClientRect().height;
+                }));
+                for (const height of heights) cardHeights.get(tier).add(height);
+                if (width === 535) {
+                    const lines = await loc("[data-blog-card]:visible .blog-summary").first().evaluate(summary => {
+                        // 用等宽汉字测量实际断行，避免标点避头尾规则干扰判断。
+                        const probe = summary.cloneNode(false);
+                        probe.textContent = "字".repeat(100);
+                        summary.after(probe);
+                        const range = document.createRange();
+                        range.selectNodeContents(probe);
+                        const rows = new Map();
+                        for (const rect of range.getClientRects()) {
+                            rows.set(rect.top, Math.max(rows.get(rect.top) ?? 0, rect.width));
+                        }
+                        const [first, second] = rows.values();
+                        const width = probe.clientWidth;
+                        probe.remove();
+                        return { width, first, second };
+                    });
+                    assert(lines.first > lines.width - 16, "第一行不应额外缩进");
+                    assert(lines.second <= lines.first - 16, "第二行末尾应额外留白");
+                }
+            }
+        }
+        for (const [tier, heights] of cardHeights) {
+            assert.equal(heights.size, 1, `博客卡片在 ${tier} 档位、不同语言和有无标签时应保持等高`);
+        }
         await page.setViewportSize({ width: 320, height: 568 });
         for (const lang of ["en", "zh-CN"]) {
             await changeLanguage(lang);
@@ -381,6 +429,7 @@ try {
         }
         await page.setViewportSize({ width: 390, height: 844 });
         await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+        await backToTop.waitFor({ state: "visible" });
         const button = await backToTop.boundingBox();
         assert(button.y + button.height < (await loc("footer").boundingBox()).y);
         await backToTop.click();

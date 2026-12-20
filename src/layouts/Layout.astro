@@ -37,7 +37,7 @@ const hasSidebar = Astro.slots.has("sidebar");
                         return (
                             <a href={link.href} aria-current={isExact ? "page" : isSection ? "location" : undefined}
                                 class:list={[
-                                    "glass-surface inline-flex min-h-10 items-center rounded-full px-1.5 text-sm transition-colors hover:border-white/60 min-[375px]:px-2.5 sm:px-4",
+                                    "glass-surface inline-flex min-h-8 items-center rounded-full px-2 text-xs transition-colors hover:border-white/60 min-[375px]:px-2.5 sm:min-h-9 sm:px-3.5 sm:text-sm lg:min-h-10 lg:px-4 lg:text-base",
                                     (isExact || isSection) ? "border-pink-300/80 text-pink-200" : "text-white",
                                 ]}>
                                 <Label id={link.text} />
