@@ -2,10 +2,7 @@
 title: 用 Astro 内容集合管理博客文章
 description: 把文章元数据、列表、详情页和 RSS 放进一条清晰的内容工作流。
 pubDate: 2026-12-04
-tags:
-  - Astro
-  - 写作
-  - 前端
+tags: [前端]
 draft: false
 ---
 

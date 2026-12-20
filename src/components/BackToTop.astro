@@ -2,10 +2,16 @@
 import { faArrowUp } from "@fortawesome/free-solid-svg-icons";
 import { translatedAttribute } from "../i18n";
 import Icon from "./Icon.astro";
+
+interface Props { hasSidebar: boolean }
+const { hasSidebar } = Astro.props;
 ---
 
-<!-- 始终预留按钮和上下间距，避免显示时页面跳动或遮住最后一张卡片。 -->
-<div class="pointer-events-none sticky bottom-5 z-30 my-5 mr-4 h-[3.375rem] w-11 shrink-0 self-end sm:mr-6">
+<!-- 窄屏把按钮留在页脚上方。只有右侧留白足够放下按钮时才吸附到视口。 -->
+<div class:list={[
+    "pointer-events-none bottom-5 z-30 my-5 mr-4 h-[3.375rem] w-11 shrink-0 self-end sm:mr-6",
+    hasSidebar ? "xl:sticky" : "md:sticky md:max-2xl:mr-4",
+]}>
     <a href="#page-top" id="back-to-top" {...translatedAttribute("aria-label", "nav.top")} {...translatedAttribute("title", "nav.top")} hidden
         class="pointer-events-auto grid h-full w-full place-items-center rounded-full border border-white/20 bg-zinc-900/95 text-white shadow-lg transition-colors hover:text-pink-300 [&[hidden]]:hidden">
         <Icon icon={faArrowUp} />

@@ -2,10 +2,7 @@
 title: 从手机到桌面：更舒服的响应式布局
 description: 用内容宽度、弹性网格和合理断点，让同一页面适应不同屏幕。
 pubDate: 2026-12-02
-tags:
-  - CSS
-  - 响应式
-  - 前端
+tags: [前端]
 draft: false
 ---
 

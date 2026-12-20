@@ -6,16 +6,19 @@
     articles?.removeAttribute("hidden");
     const root = document.querySelector("[data-blog-filter]");
     const search = document.getElementById("blog-search");
+    const clear = document.getElementById("clear-blog-filters");
+    const tagToggle = document.getElementById("blog-tag-toggle");
+    const currentTag = document.getElementById("blog-current-tag");
     const count = document.getElementById("blog-result-count");
     const empty = document.getElementById("blog-no-results");
     const pager = document.getElementById("blog-pages");
     const prev = document.getElementById("blog-prev");
     const next = document.getElementById("blog-next");
     const number = document.getElementById("blog-page-number");
-    if (!articles || !(root instanceof HTMLElement) || !(search instanceof HTMLInputElement) || !count || !empty ||
+    if (!articles || !(root instanceof HTMLElement) || !(search instanceof HTMLInputElement) || !clear || !count || !empty ||
         !pager || !(prev instanceof HTMLButtonElement) || !(next instanceof HTMLButtonElement) || !number) return;
 
-    /** @type {Record<string, Record<"blog.count" | "blog.single" | "blog.total" | "blog.page", string>>} */
+    /** @type {Record<string, Record<"blog.count" | "blog.single" | "blog.total" | "blog.page" | "blog.allTags", string>>} */
     const messages = JSON.parse(root.dataset.messages || "{}");
     const pageSize = Number(root.dataset.pageSize);
     const filters = Array.from(root.querySelectorAll("button[data-tag-filter]"));
@@ -135,7 +138,14 @@
         const start = offset + 1;
         const end = offset + visible.size;
         const range = start === end ? String(start) : `${start}–${end}`;
-        const labels = messages[document.documentElement.lang] ?? messages["zh-CN"];
+        const lang = document.documentElement.lang;
+        const labels = messages[lang] ?? messages["zh-CN"];
+        clear.hidden = !query && selected === "all";
+        if (tagToggle && currentTag) {
+            tagToggle.toggleAttribute("data-filtered", selected !== "all");
+            currentTag.textContent = selected === "all" ? labels["blog.allTags"] :
+                root.querySelector(`[data-tag-filter][aria-pressed="true"] [data-ui="${lang}"]`)?.textContent ?? selected;
+        }
         const key = pages > 1 ? "blog.count" : total === 1 ? "blog.single" : "blog.total";
         count.textContent = labels[key].replace("{range}", range).replace("{total}", String(total));
         number.textContent = labels["blog.page"].replace("{page}", String(page)).replace("{pages}", String(pages));
@@ -143,13 +153,18 @@
         if (mode !== "language") syncAddress(mode);
     };
 
+    // 仅兼容旧书签中的标签名称，搜索仍按当前标题和标签匹配。
+    const mergedTags = new Map([
+        ["写作", "思考"], ["小说", "思考"], ["writing", "思考"], ["fiction", "思考"],
+        ["响应式", "前端"], ["responsive design", "前端"], ["astro", "前端"], ["css", "前端"],
+    ]);
     const restore = () => {
         const params = new URLSearchParams(location.search);
         const tag = normalize(params.get("tag") ?? "") || "all";
         const filter = filters.find(button =>
             normalize(button.getAttribute("data-tag-filter") || "") === tag ||
             normalize(button.querySelector('[data-ui="en"]')?.textContent || "") === tag
-        );
+        ) ?? filters.find(button => button.getAttribute("data-tag-filter") === mergedTags.get(tag));
         selectTag(filter?.getAttribute("data-tag-filter") ?? "all");
         search.value = (params.get("q") ?? "").trim();
         const value = params.get("page") ?? "";
@@ -162,6 +177,17 @@
     next.addEventListener("click", () => { page++; render("page"); });
     document.addEventListener("iamwle:languagechange", () => render("language"));
     search.addEventListener("input", () => render("filter"));
+    const closeTags = () => {
+        if (tagToggle?.getAttribute("aria-expanded") !== "true") return;
+        tagToggle.setAttribute("aria-expanded", "false");
+        tagToggle.focus({ preventScroll: true });
+    };
+    tagToggle?.addEventListener("click", () => {
+        tagToggle.setAttribute("aria-expanded", String(tagToggle.getAttribute("aria-expanded") !== "true"));
+    });
+    root.addEventListener("keydown", event => {
+        if (event.key === "Escape" && event.target !== search) closeTags();
+    });
     // 卡片标签保留真实链接，普通点击在当前页筛选，后退可还原原来的搜索和页码。
     articles.addEventListener("click", event => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -176,14 +202,17 @@
     for (const filter of filters) {
         filter.addEventListener("click", () => {
             selectTag(filter.getAttribute("data-tag-filter") ?? "all");
+            closeTags();
             render("filter");
         });
     }
-    document.getElementById("clear-blog-filters")?.addEventListener("click", () => {
+    clear.addEventListener("click", () => {
         search.value = "";
         selectTag("all");
+        tagToggle?.setAttribute("aria-expanded", "false");
         render("filter");
         search.focus();
     });
     restore();
+    root.hidden = false;
 })();

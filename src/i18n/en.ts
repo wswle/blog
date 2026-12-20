@@ -37,6 +37,7 @@ export default {
     "blog.search": "Search posts by title or tag",
     "blog.placeholder": "Search titles or tags…",
     "blog.filter": "Filter posts by tag",
+    "blog.allTags": "All tags",
     "blog.pages": "Blog pagination",
     "blog.prev": "Previous",
     "blog.next": "Next",
@@ -161,14 +162,8 @@ export default {
     "site.description": "Notes, projects and everyday discoveries by {author}.",
 
     "tag.frontend": "Frontend",
-    "tag.writing": "Writing",
-    "tag.responsive": "Responsive design",
-    "tag.design": "Design",
-    "tag.performance": "Performance",
-    "tag.websites": "Websites",
     "tag.thinking": "Thinking",
-    "tag.gaming": "Gaming",
-    "tag.fiction": "Fiction",
+    "tag.performance": "Performance",
 
     "web.title": "Bookmarks",
     "web.hint": "Browse by category or search by name, domain or purpose.",

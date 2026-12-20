@@ -4,7 +4,6 @@ description: 从首屏资源、图片尺寸和动态效果入手，改善真实�
 pubDate: 2026-11-22
 tags:
   - 性能
-  - 网站
   - 前端
 draft: false
 ---

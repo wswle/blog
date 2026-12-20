@@ -2,7 +2,7 @@
 title: 让 AI 读懂你，提示词里还差哪句话？
 description: 我圈出博客的页脚，让 AI 把它收窄一点。你猜，我想动的是哪两条边？从一次改错方向的对话，聊聊怎么把脑子里的画面写进提示词。
 pubDate: 2026-12-17
-tags: [AI, 写作]
+tags: [AI]
 draft: false
 ---
 

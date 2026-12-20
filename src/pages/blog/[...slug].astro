@@ -39,7 +39,7 @@ const messages = clientMessages([
     image={heroImage || `/og/${post.slug}.jpg`} published={pubDate} updated={updatedDate}>
     <Fragment slot="content">
         <div id="reading-progress" aria-hidden="true" class="fixed inset-x-0 top-0 z-50 h-1 origin-left scale-x-0 bg-gradient-to-r from-purple-400 to-pink-300"></div>
-        <article data-messages={messages} class="mx-auto w-full min-w-0 max-w-4xl rounded-[28px] border border-white/10 bg-zinc-950/85 p-5 shadow-xl [overflow-wrap:anywhere] sm:p-8 md:p-10">
+        <article data-messages={messages} class="w-full min-w-0 rounded-[28px] border border-white/10 bg-zinc-950/85 p-5 shadow-xl [overflow-wrap:anywhere] sm:p-8 md:p-10">
             <a href="/blog/" class="text-sm text-zinc-300 hover:text-white">← <Label id="article.all" /></a>
             <header class="mb-7 mt-6 border-b border-white/10 pb-7">
                 <div class="flex flex-wrap items-center justify-between gap-3">
@@ -56,7 +56,7 @@ const messages = clientMessages([
                 <span id="share-status" class="block min-h-4 text-sm leading-4 text-pink-200" role="status"></span>
                 <h1 lang="zh-CN" class="text-3xl font-bold leading-tight text-white sm:text-4xl">{title}</h1>
                 <p lang="zh-CN" class="mt-4 font-body leading-7 text-zinc-300 sm:text-lg">{description}</p>
-                <div class="mt-5 flex flex-wrap gap-2"><PostTags tags={tags} /></div>
+                <PostTags class="mt-5" tags={tags} />
             </header>
 
             {outline.length > 0 && (

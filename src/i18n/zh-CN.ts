@@ -24,6 +24,7 @@ export default {
     "blog.search": "按标题或标签搜索文章",
     "blog.placeholder": "搜索标题或标签…",
     "blog.filter": "按标签筛选文章",
+    "blog.allTags": "全部标签",
     "blog.pages": "文章分页",
     "blog.prev": "上一页",
     "blog.next": "下一页",
@@ -148,14 +149,8 @@ export default {
     "site.description": "{author} 的个人空间，记录学习、折腾和日常发现。",
 
     "tag.frontend": "前端",
-    "tag.writing": "写作",
-    "tag.responsive": "响应式",
-    "tag.design": "设计",
-    "tag.performance": "性能",
-    "tag.websites": "网站",
     "tag.thinking": "思考",
-    "tag.gaming": "游戏",
-    "tag.fiction": "小说",
+    "tag.performance": "性能",
 
     "web.title": "常用网站收纳",
     "web.hint": "按类别浏览，或搜索名称、域名和用途。",

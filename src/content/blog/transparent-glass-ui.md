@@ -2,10 +2,7 @@
 title: 透明玻璃界面：背景可见，也要保证可读
 description: 用透明底色、轻边框和文字对比，做出能看见背景的玻璃界面。
 pubDate: 2026-11-28
-tags:
-  - CSS
-  - 设计
-  - 前端
+tags: [前端]
 draft: false
 ---
 

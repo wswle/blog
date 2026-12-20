@@ -13,7 +13,7 @@ const blog = defineCollection({
     pubDate: z.coerce.date(), // 发布日期，将字符串自动转换为 Date 对象，必填
     updatedDate: z.coerce.date().optional(), // 更新日期，可选字段，如果有则自动转换为 Date
     heroImage: z.string().optional(), // 封面图片，可选字段
-    tags: z.array(z.string()).default(["life"]), // 标签，数组类型，可选，默认 ["life"]
+    tags: z.array(z.string().trim()).default([]).transform(tags => [...new Set(tags.filter(Boolean))]),
     draft: z.boolean().default(false), // 草稿状态，可选，默认 false。用于在页面或 RSS 中过滤未发布文章
   }),
 });

@@ -107,7 +107,7 @@ try {
                 return line.length;
             });
         });
-        assert.deepEqual(rows, expected, `${width}px 筛选按钮布局`);
+        if (expected) assert.deepEqual(rows, expected, `${width}px 筛选按钮布局`);
     };
     for (const width of [320, 383, 640, 1536]) {
         await page.setViewportSize({ width, height: 800 });
@@ -227,14 +227,57 @@ try {
     }
     if (total) {
         const tagFilters = loc("[data-tag-filter]");
-        if (await tagFilters.count() === 13) {
-            for (const lang of ["en", "zh-CN"]) {
-                await changeLanguage(lang);
-                await checkFilterRows(320, [3, 3, 3, 4], tagFilters);
-                await checkFilterRows(649, [4, 4, 5], tagFilters);
-                await checkFilterRows(751, [7, 6], tagFilters);
+        const tagToggle = loc("#blog-tag-toggle");
+        const clear = loc("#clear-blog-filters");
+        await page.goto("/blog/");
+        await page.setViewportSize({ width: 320, height: 568 });
+        for (const lang of ["en", "zh-CN"]) {
+            await changeLanguage(lang);
+            await page.evaluate(() => document.fonts.ready);
+            assert(await clear.isHidden(), "没有筛选条件时不占用清除按钮的位置");
+            const title = await loc("[data-blog-card]:visible h2").first().boundingBox();
+            assert(title.y + title.height <= 568, "手机首屏应能看到第一篇文章的标题");
+            if (await tagToggle.count()) {
+                assert.equal(await tagToggle.innerText(), lang === "en" ? "All tags" : "全部标签");
+                assert(await loc("#blog-tags").isHidden());
+                await tagToggle.click();
+                assert(await loc("#blog-tags").isVisible());
+                await tagFilters.first().press("Escape");
+                assert(await loc("#blog-tags").isHidden());
+                assert(await tagToggle.evaluate(button => button === document.activeElement));
             }
-            await page.setViewportSize({ width: 390, height: 844 });
+        }
+        const tagCount = await tagFilters.count();
+        if (tagCount) {
+            const layouts = {
+                5: [[3, 2], [5], [5], [5]],
+                9: [[3, 3, 3], [4, 5], [5, 4], [9]],
+                13: [[3, 3, 3, 4], [4, 4, 5], [7, 6], [7, 6]],
+            };
+            const [phone, small, medium, wide] = layouts[tagCount] ?? [];
+            for (const lang of ["en", "zh-CN"]) {
+                await page.setViewportSize({ width: 320, height: 800 });
+                await changeLanguage(lang);
+                await tagToggle.click();
+                await checkFilterRows(320, phone, tagFilters);
+                await tagToggle.click();
+                await checkFilterRows(649, small, tagFilters);
+                assert(await tagToggle.isHidden());
+                await checkFilterRows(751, medium, tagFilters);
+                await checkFilterRows(1440, wide, tagFilters);
+            }
+        }
+        await page.setViewportSize({ width: 390, height: 844 });
+        for (const [previous, current] of [
+            ["写作", "思考"], ["小说", "思考"], ["Writing", "思考"], ["Fiction", "思考"],
+            ["响应式", "前端"], ["Responsive design", "前端"], ["Astro", "前端"], ["CSS", "前端"],
+        ]) {
+            await page.goto("/blog/?tag=" + encodeURIComponent(previous));
+            assert.equal(params().get("tag"), current);
+            assert.equal(await tagToggle.innerText(), current);
+            const visible = loc("[data-blog-card]:visible");
+            assert(await visible.count() > 0);
+            assert.equal(await visible.locator(`[data-post-tag="${current}"][aria-current=true]`).count(), await visible.count());
         }
         for (const value of ["-1", "0", "1", "1.5", "invalid"]) {
             await page.goto(`/blog/?page=${value}`);
@@ -250,12 +293,16 @@ try {
         assert(!params().has("page"));
         assert.equal(params().get("q"), "no-matches-0716-audit");
         assert.equal(await loc("#blog-result-count").innerText(), "共 0 篇文章");
+        assert(await clear.isVisible());
         const tagButton = loc('[data-tag-filter]:not([data-tag-filter="all"]):has([data-ui="en"])').first();
         if (await tagButton.count()) {
             const originalTag = await tagButton.getAttribute("data-tag-filter");
             const englishTag = await tagButton.locator('[data-ui="en"]').textContent();
             await page.goto("/blog/?page=999&tag=" + encodeURIComponent(englishTag));
             assert.equal(params().get("tag"), originalTag);
+            assert.equal(await tagToggle.innerText(), originalTag);
+            assert(await loc("#blog-tags").isHidden());
+            assert(await clear.isVisible());
             assert.equal(await loc("[data-tag-filter][aria-pressed=true]").getAttribute("data-tag-filter"), originalTag);
             assert.equal(await tagButton.evaluate(button => getComputedStyle(button).backgroundColor), "rgba(255, 255, 255, 0.2)");
             const highlighted = loc('[data-blog-card]:visible [data-post-tag][aria-current="true"]');
@@ -283,12 +330,18 @@ try {
             assert.equal(await loc("#blog-articles mark").count(), 0);
             await checkSelectedTag();
             await changeLanguage("zh-CN");
+            await tagToggle.click();
             await loc('[data-tag-filter="all"]').click();
             assert.equal(await highlighted.count(), 0);
+            assert(await clear.isHidden());
+            await tagToggle.click();
             await tagButton.click();
+            assert(await loc("#blog-tags").isHidden());
             await changeLanguage("en");
+            assert.equal(await tagToggle.innerText(), englishTag);
             await checkSelectedTag();
-            await loc("#clear-blog-filters").click();
+            await clear.click();
+            assert(await clear.isHidden());
             assert.equal(await highlighted.count(), 0);
             await blogSearch.fill(englishTag);
             await page.waitForURL(url => url.searchParams.get("q") === englishTag && !url.searchParams.has("tag"));
@@ -298,15 +351,41 @@ try {
             assert.equal(await page.evaluate(() => performance.timeOrigin), documentStart, "点击卡片标签不应重新加载页面");
             assert.equal(params().get("tag"), originalTag);
             assert.equal(params().get("q"), englishTag);
+            assert.equal(await tagToggle.innerText(), englishTag);
             await checkSelectedTag();
             await page.goBack();
             assert.equal(page.url(), beforeTag);
+            assert.equal(await tagToggle.innerText(), "All tags");
             assert.equal(await highlighted.count(), 0);
             assert.equal(await blogSearch.inputValue(), englishTag);
             await changeLanguage("zh-CN");
         }
         await page.goto(articles[0]);
         await checkNav("/blog/");
+        // 即使最新的文章只有一两行，也提供足够的滚动距离来检查按钮位置。
+        const readingSpace = await page.addStyleTag({ content: "#post-body { min-height: 200vh }" });
+        const backToTop = loc("#back-to-top");
+        for (const width of [320, 390, 767, 768, 1280, 1440]) {
+            await page.setViewportSize({ width, height: 568 });
+            await page.evaluate(() => scrollTo(0, innerHeight));
+            await backToTop.waitFor({ state: "visible" });
+            const button = await backToTop.boundingBox();
+            const body = await loc("#post-body").boundingBox();
+            if (width < 768) {
+                const article = await loc("main article").boundingBox();
+                assert(button.y >= article.y + article.height, "窄屏返回顶部按钮应在正文下方");
+            } else {
+                assert(button.x >= body.x + body.width, "返回顶部按钮不能覆盖行尾");
+                assert(button.y + button.height <= 568, "宽屏滚动时应能看到返回顶部按钮");
+            }
+        }
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+        const button = await backToTop.boundingBox();
+        assert(button.y + button.height < (await loc("footer").boundingBox()).y);
+        await backToTop.click();
+        await page.waitForFunction(() => scrollY === 0);
+        await readingSpace.evaluate(style => style.remove());
         // 模拟复制成功和被拒绝两条路径，不触发系统分享或覆盖真实剪贴板。
         for (const [width, lang, allowed] of [[1280, "zh-CN", true], [320, "en", false]]) {
             await page.setViewportSize({ width, height: 800 });
@@ -389,15 +468,23 @@ try {
     await fallback.locator("#content-blog a[href='/blog/']").click();
     assert.equal(new URL(fallback.url()).pathname, "/blog/");
     assert.equal(await fallback.locator("[data-blog-card]:visible").count(), total);
+    assert(await fallback.locator("[data-blog-filter]").isHidden());
     const post = fallback.locator("[data-blog-card] h2 a").first();
     if (await post.count()) {
-        const list = await fallback.locator("section[aria-labelledby=blog-title]").boundingBox();
+        const checkBlogWidth = async selector => {
+            for (const [width, expected] of [[320, 288], [1280, 1232], [1440, 1280]]) {
+                await fallback.setViewportSize({ width, height: 800 });
+                const content = await fallback.locator(selector).boundingBox();
+                const nav = await fallback.locator("header nav").boundingBox();
+                assert.equal(content.width, expected, `${width}px 下的博客内容宽度`);
+                assert.equal(content.x, (width - expected) / 2, "博客内容应居中");
+                assert.equal(content.x + content.width, nav.x + nav.width, "博客与导航右侧应对齐");
+                assert(await fallback.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+            }
+        };
+        await checkBlogWidth("section[aria-labelledby=blog-title]");
         await post.click();
-        const article = await fallback.locator("article").boundingBox();
-        assert.equal(article.width, list.width);
-        assert.equal(article.x, list.x);
-        await fallback.setViewportSize({ width: 320, height: 680 });
-        assert(await fallback.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await checkBlogWidth("article");
     }
     assert.deepEqual(errors, []);
     console.log("首屏稳定性、导航、侧栏、双语排版、搜索高亮、标签筛选、分页、分享提示、书签和无脚本访问检查通过");

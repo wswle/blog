@@ -38,9 +38,7 @@ const posts = await getPosts();
                         <p lang="zh-CN" class="mt-2 line-clamp-3 font-body text-sm leading-6 text-zinc-300">
                             {post.data.description}
                         </p>
-                        <div class="mt-auto flex flex-wrap gap-2 pt-4">
-                            <PostTags tags={post.data.tags} />
-                        </div>
+                        <PostTags class="mt-auto pt-4" tags={post.data.tags} />
                     </div>
                 </article>
             ))}

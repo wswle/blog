@@ -16,10 +16,10 @@
 | --- | --- |
 | `src/pages/index.astro` | 根路径 `/` 直接显示主页。用 `intro`、`sidebar`、`content` 三个插槽组合主页。桌面侧栏在正文范围内固定，个人资料卡与贡献图底边对齐，接近页脚时自动让位。高度不足时优先显示完整侧栏，窄屏使用折叠按钮。 |
 | `src/pages/homepage.astro` | 兼容旧书签。Cloudflare 通过 `public/_redirects` 将 `/homepage` 和 `/homepage/` 永久重定向到 `/`。本地预览用页面脚本保留查询参数和锚点，禁用脚本时自动返回主页。 |
-| `src/layouts/Layout.astro` | 共用导航、正文、背景、回到顶部和页脚。默认窄版，博客列表和文章页共用 `contentWidth="wide"`，内容卡片最宽 56rem，导航与卡片右侧对齐。短页面页脚贴底，长页面跟在正文之后。窄屏在解析侧栏前就绑定折叠按钮，禁用脚本时侧栏保持展开。 |
+| `src/layouts/Layout.astro` | 共用导航、正文、背景、回到顶部和页脚。默认窄版，博客列表和文章页共用 `contentWidth="wide"`，外层最宽 83rem。扣除两侧留白后，内容卡片最宽 80rem，与导航对齐。短页面页脚贴底，长页面跟在正文之后。窄屏在解析侧栏前就绑定折叠按钮，禁用脚本时侧栏保持展开。 |
 | `src/layouts/WebBlogSwitcher.astro` | 在常用网站和博客卡片之间切换，支持左右方向键、Home、End、空格，以及 `#content-web` 和 `#content-blog` 直达链接。「跳到正文」会保留当前标签。脚本不可用时两组内容同时显示。 |
-| `src/pages/blog/index.astro` | 博客归档。调整 `pageSize` 可修改每页篇数，默认 6 篇。选中标签后，文章卡片里的同名标签也会高亮。点击卡片标签会保留搜索词、原地筛选并回到第一页，浏览器后退可恢复之前的筛选和页码。标签链接支持在新标签页打开。禁用脚本时可浏览全部文章。 |
-| `src/scripts/blog-archive.js` | 生产构建时由 esbuild 压缩并内联到归档页，首次显示时恢复 `/blog/?page=2` 或 `/blog/?tag=前端&q=CSS` 等书签。自动移除空搜索参数、纠正超出范围的页码，保留其他参数和锚点。只搜索标题和标签，中英文均支持部分匹配，英文忽略大小写。先筛选再分页，高亮当前页的匹配文字，跨语言命中时同时显示译名。清空搜索框保留已选标签，“清除筛选”同时重置两者。 |
+| `src/pages/blog/index.astro` | 博客归档。调整 `pageSize` 可修改每页篇数，默认 6 篇。屏幕宽度小于 640px 时，点「全部标签」展开筛选，选中标签或按 Esc 即可收起。按钮会显示当前标签，文章卡片里的同名标签也会高亮。点击卡片标签会保留搜索词、原地筛选并回到第一页，浏览器后退可恢复之前的筛选和页码。标签链接支持在新标签页打开。禁用脚本时隐藏筛选区并展示全部文章。 |
+| `src/scripts/blog-archive.js` | 生产构建时由 esbuild 压缩并内联到归档页，首次显示时恢复 `/blog/?page=2` 或 `/blog/?tag=前端&q=Astro` 等书签。自动移除空搜索参数、纠正超出范围的页码，保留其他参数和锚点。只搜索标题和标签，中英文均支持部分匹配，英文忽略大小写。先筛选再分页，高亮当前页的匹配文字，跨语言命中时同时显示译名。清空搜索框会保留已选标签。有搜索词或选中标签时才显示「清除筛选」，点击可同时重置两者。 |
 | `src/pages/blog/[...slug].astro` | 文章目录、阅读时间、进度、代码复制、分享和相邻文章。复制或系统分享不可用时会提示手动操作。 |
 | [`src/pages/about.md`](../src/pages/about.md) | 编辑关于页的个人介绍，访问地址为 `/about/`。 |
 | `src/layouts/About.astro` | 控制关于页的卡片样式、标题和导航按钮。 |
@@ -40,7 +40,7 @@
 | `BlogList.astro` | 主页展示最近 6 篇文章，标题显示已发布总数。可调整 `slice(0, 6)` 的上限。 |
 | `PostTags.astro` | 复用可点击的标签，跳转到博客筛选结果。 |
 | `Icon.astro` | 将导入的 Font Awesome 图标渲染为 SVG，随 HTML 输出。 |
-| `BackToTop.astro`、`FooterSection.astro` | 滚动后显示回到顶部按钮，页脚共用导航、署名和构建年份。 |
+| `BackToTop.astro`、`FooterSection.astro` | 窄屏下，返回顶部按钮位于正文末尾与页脚之间。博客、文章等页面从 768px 起允许按钮随屏幕滚动，首页从 1280px 起启用。按钮始终在页脚上方留出间距。页脚共用导航、署名和构建年份。 |
 
 ## 编辑关于页
 
@@ -64,7 +64,7 @@
 1. 在 [zh-CN.ts](../src/i18n/zh-CN.ts) 和 [en.ts](../src/i18n/en.ts) 中维护同名的键。例如 `nav.home` 分别对应“首页”和“Home”。两边都要保留 `{author}`、`{count}` 等原有占位符。
 2. 在 Astro 组件中导入 `Label.astro`，用 `<Label id="nav.home" />` 输出文本。带参数时可写成 `<Label id="home.about" values={{ author: siteConfig.author }} />`。
 3. 从 `src/i18n/index.ts` 导入 `translatedAttribute` 可以翻译属性，例如 `<input {...translatedAttribute("placeholder", "web.placeholder")} />`。客户端动态提示用 `t()` 取当前语言，并监听 `iamwle:languagechange` 更新已显示的内容。
-4. 发布新中文标签时，在两份语言包中添加同名的 `tag.*` 条目。中文值须与文章中的标签相同。已有筛选链接继续使用原标签，搜索可匹配两种语言。
+4. 发布新中文标签时，在两份语言包中添加同名的 `tag.*` 条目。中文值须与文章中的标签相同，搜索可匹配两种语言。合并标签时，在 `src/scripts/blog-archive.js` 的 `mergedTags` 中记录旧名称和对应的新标签，旧筛选链接会自动切换到新标签。
 
 生产构建会运行 `src/i18n/validate.ts`，检查两份语言包的键、空值和占位符，并核对收藏网站、兴趣标签和已发布文章的中文标签。出现错误时按提示在两份语言包补齐即可。草稿不参与检查。
 
@@ -107,7 +107,7 @@
 title: 第一篇笔记
 description: 记录这次调整页面布局的过程。
 pubDate: 2026-12-12
-tags: [前端, 设计]
+tags: [前端]
 draft: true
 ---
 
@@ -130,7 +130,7 @@ draft: true
 | `description` | 是 | 文章摘要、页面描述和社交卡片描述，不参与站内文章搜索 |
 | `pubDate` | 是 | 发布日期，用于排序，建议使用 YYYY-MM-DD |
 | `updatedDate` | 否 | 文章最后更新日期 |
-| `tags` | 否 | 标签数组，默认包含 life |
+| `tags` | 否 | 只填写能帮助读者查找同类文章的主题。可省略或填 `[]`，此时不显示标签栏。构建时会去掉首尾空格、空字符串和重复项。 |
 | `heroImage` | 否 | 主页卡片封面和分享图。使用 `/images/cover.webp` 形式的根路径或完整 HTTPS 地址 |
 | `draft` | 否 | 默认为 false，设为 true 可从列表、详情、分享图、RSS 和站点地图排除文章 |
 
