@@ -86,6 +86,16 @@ if (import.meta.env.PROD) validateTranslations(tags);
 </Layout>
 
 <style is:global>
+    /* 只改变前文的省略方向，bdi 保持原有中英文和标点顺序。 */
+    #blog-articles [data-search-field]:has(> mark) { display: flex; }
+    #blog-articles [data-search-field] > :is(span, mark) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: pre;
+    }
+    #blog-articles [data-search-field] > span:first-child { direction: rtl; }
+    #blog-articles [data-search-field] > mark { flex: none; max-width: 100%; }
+
     /* 只让摘要下半部分的文字绕开右侧留白，第一行仍占满整行。 */
     .blog-summary::before {
         content: "";

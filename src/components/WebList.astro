@@ -21,9 +21,9 @@ const messages = clientMessages(["web.single", "web.count"]);
     <div class="mb-4 flex flex-col gap-4 rounded-2xl border border-white/10 bg-zinc-950/75 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div>
             <h3 id="web-collection-title" class="text-lg font-bold text-white sm:text-xl"><Label id="web.title" /></h3>
-            <p class="mt-1 font-body text-sm text-zinc-300"><Label id="web.hint" /></p>
+            <p class="js-pending mt-1 font-body text-sm text-zinc-300"><Label id="web.hint" /></p>
         </div>
-        <div class="relative w-full sm:max-w-xs">
+        <div class="js-pending relative w-full sm:max-w-xs">
             <label for="site-search" class="sr-only"><Label id="web.search" /></label>
             <Icon icon={faMagnifyingGlass} class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-zinc-400" />
             <input id="site-search" type="search" {...translatedAttribute("placeholder", "web.placeholder")} autocomplete="off" class="min-h-11 w-full rounded-xl border border-white/15 bg-black/40 py-2 pl-9 pr-11 text-sm text-white placeholder:text-zinc-400 focus:border-pink-300/60 focus:outline-none focus:ring-2 focus:ring-pink-300/20 [&::-webkit-search-cancel-button]:hidden" />
@@ -31,7 +31,7 @@ const messages = clientMessages(["web.single", "web.count"]);
         </div>
     </div>
 
-    <div class="site-filters mb-4 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap" role="group" {...translatedAttribute("aria-label", "web.filter")}>
+    <div class="js-pending site-filters mb-4 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap" role="group" {...translatedAttribute("aria-label", "web.filter")}>
         {categories.map((category, index) => (
             <button
                 type="button"
@@ -250,4 +250,5 @@ const messages = clientMessages(["web.single", "web.count"]);
     document.addEventListener("iamwle:languagechange", renderSites);
     search.addEventListener("input", renderSites);
     renderSites();
+    section?.querySelectorAll(".js-pending").forEach(node => node.classList.remove("js-pending"));
 </script>

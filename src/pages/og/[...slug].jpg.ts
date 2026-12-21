@@ -12,14 +12,26 @@ export const getStaticPaths = (async () => [
 ]) satisfies GetStaticPaths;
 
 // 将文字转为路径，让没有安装中文字体的构建机也能输出同样的封面。
-const chinese = openSync("node_modules/@fontsource/zcool-kuaile/files/zcool-kuaile-chinese-simplified-400-normal.woff") as Font;
-const latin = openSync("node_modules/@fontsource/chewy/files/chewy-latin-400-normal.woff") as Font;
-let baseBackground: Promise<Buffer> | undefined;
+const chinese = openSync("node_modules/@fontsource/zcool-kuaile/files/zcool-kuaile-chinese-simplified-400-normal.woff2") as Font;
+const latin = openSync("node_modules/@fontsource/chewy/files/chewy-latin-400-normal.woff2") as Font;
+const coverWidth = 1200;
+const coverHeight = 630;
 
-function getBaseBackground() {
-    baseBackground ??= sharp("public/images/BG.jpg").resize(1200, 630).png().toBuffer();
-    return baseBackground;
+function svg(content: string) {
+    return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${coverWidth}" height="${coverHeight}">${content}</svg>`);
 }
+
+// 同一次构建只解码一次底图。遮罩和署名一起缓存，后续封面只绘制标题和日期。
+function prepareBackground() {
+    const fixed = svg(`
+        <rect width="100%" height="100%" fill="#09090b" fill-opacity="0.68"/>
+        ${lettering(siteConfig.author, 123, 64, "#ff8dd8")}
+    `);
+    return sharp("public/images/BG.jpg").resize(coverWidth, coverHeight)
+        .composite([{ input: fixed }])
+        .raw().toBuffer({ resolveWithObject: true });
+}
+let background: ReturnType<typeof prepareBackground> | undefined;
 
 function glyphMetrics(character: string, size: number) {
     const point = character.codePointAt(0)!;
@@ -123,13 +135,13 @@ function lettering(text: string, baseline: number, size: number, color: string, 
 }
 
 export const GET: APIRoute = async ({ props: { title, date } }) => {
-    const overlay = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
-        <rect width="1200" height="630" fill="#09090b" fill-opacity="0.68"/>
-        ${lettering(siteConfig.author, 123, 64, "#ff8dd8")}
+    background ??= prepareBackground();
+    const overlay = svg(`
         ${lettering(title, 266, 64, "#ffffff", 3)}
         ${lettering(date, 551, 32, "#e4e4e7")}
-    </svg>`);
-    const jpeg = await sharp(await getBaseBackground())
+    `);
+    const { data, info } = await background;
+    const jpeg = await sharp(data, { raw: info })
         .composite([{ input: overlay }])
         .jpeg({ quality: 86 })
         .toBuffer();

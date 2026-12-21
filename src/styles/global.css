@@ -90,6 +90,12 @@ html, body {
     overflow-x: clip;
 }
 
+/* 等组件绑定事件后再显示操作区。脚本加载期间保留原位，禁用脚本时收起。 */
+.js-pending { visibility: hidden; }
+@media (scripting: none) {
+    .js-pending { display: none; }
+}
+
 .no-scrollbar {
     scrollbar-width: none;
 }

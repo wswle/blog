@@ -30,9 +30,16 @@ const copyMessages = clientMessages(["contact.copied"]);
         {socialLinks.map(link => link.copy !== undefined ? (
             <div class="relative">
                 <button type="button" data-copy-account={link.copy} {...contactLabels(link)}
-                    class:list={[socialButton, "hover:text-[#07c160]"]}>
+                    class:list={[socialButton, "js-pending hover:text-[#07c160]"]}>
                     <Icon icon={link.icon} />
                 </button>
+                <noscript>
+                    <span class="glass-surface flex h-11 items-center gap-2 rounded-[14px] px-3 text-white">
+                        <Icon icon={link.icon} />
+                        <span class="sr-only"><Label id="contact.manual" /></span>
+                        <span class="select-all font-body text-sm">{link.copy}</span>
+                    </span>
+                </noscript>
                 <span role="status" class="pointer-events-none absolute bottom-full left-0 z-30 mb-2 whitespace-nowrap rounded-lg bg-zinc-900/95 px-3 py-2 font-body text-sm shadow-lg empty:hidden"></span>
                 <label hidden class="absolute bottom-full left-0 z-30 mb-2 w-48 rounded-xl bg-zinc-900 p-3 font-body text-sm shadow-lg">
                     <Label id="contact.manual" />
@@ -92,6 +99,7 @@ const copyMessages = clientMessages(["contact.copied"]);
         input.addEventListener("keydown", event => {
             if (event.key === "Escape") button.focus({ preventScroll: true });
         });
+        button.classList.remove("js-pending");
     }
 
     if (statuses.length) {

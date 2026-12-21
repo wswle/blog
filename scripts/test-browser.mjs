@@ -75,6 +75,7 @@ try {
     assert(await loc("#sidebar-content").isVisible());
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     const filters = loc("[data-site-filter]");
+    const siteTotal = await loc("[data-site-card]").count();
     const category = loc('[data-site-filter="category.network"]');
     const checkFilterGrid = async () => {
         const aligned = await filters.evaluateAll(buttons => buttons.every((button, i) => {
@@ -168,7 +169,7 @@ try {
     assert.equal(await badgeColor(), activeColor);
     assert((await badges.allInnerTexts()).every(label => label === "Network tools"));
     await loc('[data-site-filter="filter.all"]').click();
-    assert.equal(await badges.count(), await loc("[data-site-card]").count());
+    assert.equal(await badges.count(), siteTotal);
     assert.equal(await badgeColor(), defaultColor, "切回全部后应恢复默认标签颜色");
     await changeLanguage("zh-CN");
     await loc("#tab-web").press("ArrowRight");
@@ -408,8 +409,21 @@ try {
             assert.equal(await blogSearch.inputValue(), englishTag);
             await changeLanguage("zh-CN");
         }
-        await page.goto(articles[0]);
+        // 暂停外部模块，确保主题和分享按钮出现时文章标题保持原位。
+        for (const width of [320, 768, 1280]) {
+            await page.setViewportSize({ width, height: 800 });
+            await checkFirstPaint(page, articles[0], () => loc("#post-article h1").evaluate(title => title.offsetTop));
+        }
         await checkNav("/blog/");
+        const theme = loc("#article-theme-toggle");
+        assert.equal(await loc("#post-article").getAttribute("data-theme"), "glass");
+        await theme.click();
+        await page.reload();
+        assert.equal(await loc("#post-article").getAttribute("data-theme"), "dark");
+        assert.equal(await theme.getAttribute("aria-pressed"), "true");
+        await theme.click();
+        assert.equal(await loc("#post-article").getAttribute("data-theme"), "glass");
+        assert.equal(await theme.getAttribute("aria-pressed"), "false");
         // 即使最新的文章只有一两行，也提供足够的滚动距离来检查按钮位置。
         const readingSpace = await page.addStyleTag({ content: "#post-body { min-height: 200vh }" });
         const backToTop = loc("#back-to-top");
@@ -436,7 +450,7 @@ try {
         await page.waitForFunction(() => scrollY === 0);
         await readingSpace.evaluate(style => style.remove());
         // 模拟复制成功和被拒绝两条路径，不触发系统分享或覆盖真实剪贴板。
-        for (const [width, lang, allowed] of [[1280, "zh-CN", true], [320, "en", false]]) {
+        for (const [width, lang, allowed] of [[1280, "zh-CN", true], [768, "en", true], [640, "zh-CN", false], [320, "en", false]]) {
             await page.setViewportSize({ width, height: 800 });
             await changeLanguage(lang);
             await page.evaluate(async allowed => {
@@ -452,6 +466,10 @@ try {
             const key = allowed ? "article.linkCopied" : "article.copyAddress";
             await loc(`#share-status[data-message="${key}"]`).waitFor();
             assert.equal(await titleOffset(), beforeShare, "分享提示不能推移文章标题");
+            const status = await loc("#share-status").boundingBox();
+            const heading = await loc("article h1").boundingBox();
+            assert(status.y + status.height <= heading.y, `${width}px 分享提示与标题重叠`);
+            assert(status.x >= 0 && status.x + status.width <= width, "分享提示不能超出屏幕");
         }
         await changeLanguage("zh-CN");
     }
@@ -477,6 +495,7 @@ try {
         assert(await loc("#blog-no-results").isVisible(), "文章简介不参与搜索");
         await changeLanguage("en");
         const title = loc("[data-blog-card] h2").first();
+        const fullTitle = await title.textContent();
         await input.fill("opena");
         assert.equal(await title.locator("mark").innerText(), "OpenA");
         await input.fill("aI");
@@ -484,6 +503,22 @@ try {
         assert.equal(await description.locator("mark").count(), 0);
         await input.fill("C++");
         assert.equal(await title.locator("mark").innerText(), "C++");
+        for (const width of [320, 375, 768]) {
+            await page.setViewportSize({ width, height: 800 });
+            const inView = await title.locator("a").evaluate(async link => {
+                await document.fonts.ready;
+                const box = link.getBoundingClientRect();
+                const range = document.createRange();
+                range.selectNodeContents(link.querySelector("mark"));
+                const hit = range.getBoundingClientRect();
+                return hit.width > 0 && hit.left >= box.left - 0.5 && hit.right <= box.right + 0.5
+                    && box.height === parseFloat(getComputedStyle(link).lineHeight);
+            });
+            assert(inView, `${width}px 长标题末尾的高亮应完整可见并保持单行`);
+        }
+        assert.equal(await title.textContent(), fullTitle, "省略前后文时应保留完整标题");
+        await input.fill("");
+        assert.equal(await title.locator("a > *").count(), 0, "清空搜索后恢复原始标题");
         await changeLanguage("zh-CN");
         const keyword = "文章标";
         await input.fill(keyword);
@@ -511,6 +546,8 @@ try {
     await fallback.goto("/");
     assert(await fallback.locator("#sidebar-content").isVisible());
     assert(await fallback.locator("#sidebar-toggle").isHidden());
+    assert.equal(await fallback.locator("#site-search:visible, [data-site-filter]:visible, [data-copy-account]:visible").count(), 0);
+    assert.equal(await fallback.locator("[data-site-card]:visible").count(), siteTotal, "禁用脚本时仍可访问全部网站");
     await fallback.setViewportSize({ width: 1280, height: 800 });
     await fallback.locator("#tab-blog").click();
     assert(await fallback.locator("#content-blog").isVisible());
@@ -533,6 +570,8 @@ try {
         };
         await checkBlogWidth("section[aria-labelledby=blog-title]");
         await post.click();
+        assert(await fallback.locator("#article-theme-toggle").isHidden());
+        assert(await fallback.locator("#share-article").isHidden());
         await checkBlogWidth("article");
     }
     assert.deepEqual(errors, []);
