@@ -9,6 +9,7 @@ import Label from "../../components/Label.astro";
 import Layout from "../../layouts/Layout.astro";
 import { siteConfig } from "../../config/site";
 import { getPosts, readingMinutes } from "../../utils/blog";
+import { articleCard } from "../../utils/share";
 
 type Post = CollectionEntry<"blog">;
 interface Props { post: Post; previous?: Post; next?: Post }
@@ -22,21 +23,20 @@ export async function getStaticPaths() {
 }
 
 const { post, previous, next } = Astro.props;
-const { title, description, pubDate, updatedDate, tags, heroImage } = post.data;
+const { title, description, pubDate, updatedDate, tags } = post.data;
 const { Content, headings } = await render(post);
 const outline = headings.filter(heading => heading.depth === 2 || heading.depth === 3);
 const messages = clientMessages([
     "article.copy",
     "article.copied",
     "article.manual",
-    "article.shareMessage",
     "article.linkCopied",
     "article.copyAddress",
 ]);
 ---
 
 <Layout contentWidth="wide" title={`${title} | ${siteConfig.author}`} description={description}
-    image={heroImage || `/og/${post.slug}.jpg`} published={pubDate} updated={updatedDate}>
+    share={articleCard(post)} published={pubDate} updated={updatedDate}>
     <Fragment slot="content">
         <div id="reading-progress" aria-hidden="true" class="fixed inset-x-0 top-0 z-50 h-1 origin-left scale-x-0 bg-gradient-to-r from-purple-400 to-pink-300"></div>
         <article id="post-article" data-theme="glass" data-messages={messages} class="article-glass glass-surface w-full min-w-0 rounded-[28px] p-5 [overflow-wrap:anywhere] sm:p-8 md:p-10">
@@ -64,7 +64,7 @@ const messages = clientMessages([
                             <span data-theme-label="glass"><Label id="article.themeDark" /></span>
                             <span data-theme-label="dark"><Label id="article.themeGlass" /></span>
                         </button>
-                        <button id="share-article" type="button" data-title={title}
+                        <button id="share-article" type="button"
                             class="article-action inline-flex min-h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-white/30 bg-zinc-950/65 px-2.5 text-xs text-white shadow-md [text-shadow:none] transition-colors hover:border-pink-300/80 hover:bg-zinc-950/85 hover:text-pink-200 sm:min-h-9 sm:gap-2 sm:px-3.5 sm:text-sm">
                             <Icon icon={faShareNodes} /><Label id="article.share" />
                         </button>
@@ -287,7 +287,6 @@ const messages = clientMessages([
         | "article.copy"
         | "article.copied"
         | "article.manual"
-        | "article.shareMessage"
         | "article.linkCopied"
         | "article.copyAddress";
 
@@ -385,7 +384,11 @@ const messages = clientMessages([
         const url = location.href;
         if (navigator.share) {
             try {
-                await navigator.share({ title: share.dataset.title, text: t("article.shareMessage"), url });
+                await navigator.share({
+                    title: document.querySelector<HTMLMetaElement>('meta[property="og:title"]')!.content,
+                    text: document.querySelector<HTMLMetaElement>('meta[property="og:description"]')!.content,
+                    url,
+                });
                 return;
             } catch (error) {
                 if (error instanceof DOMException && error.name === "AbortError") return;

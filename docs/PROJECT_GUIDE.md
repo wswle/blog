@@ -30,7 +30,8 @@
 
 | 组件 | 职责 |
 | --- | --- |
-| `PageHead.astro` | 共用标题、描述、站点图标、规范链接、社交分享元数据和 RSS 发现链接。 |
+| `PageHead.astro` | 共用标题、描述、站点图标、规范链接和 RSS 发现链接，并调用 `ShareMeta.astro` 输出分享预览。 |
+| `ShareMeta.astro` | 把分享标题、摘要、封面地址和图片说明写入静态 HTML，供读取 Open Graph 和 Twitter Card 的应用使用。旧地址 `/homepage/` 也使用首页的预览。 |
 | `LanguageSwitch.astro`、`Label.astro` | 右上角的语言切换按钮和双语文案。页面通过 `src/i18n/client.ts` 更新文字和属性。 |
 | `Background.astro` | 按设备比例选择手机、平板或横屏背景，再按显示尺寸选择 WebP 宽度。保留原始 JPG 作为回退。 |
 | `HeaderSection.astro` | 主页标题、欢迎语、社交图标和独立缓存的贡献图。禁用脚本时直接显示可手动复制的微信号。 |
@@ -70,7 +71,7 @@
 
 ## 配置入口
 
-`src/config/site.ts` 保存作者、欢迎语和导航链接。语言包中的 `site.title`、`site.description` 和 `article.shareMessage` 分别控制站点标题、介绍和分享文案。导航文字可用 `nav.*` 键。
+`src/config/site.ts` 保存作者、欢迎语和导航链接。语言包中的 `site.title` 和 `site.description` 控制站点标题和介绍，`share.*` 控制首页、博客列表与关于页的分享文案。导航文字可用 `nav.*` 键。
 
 `src/config/social.ts` 管理首页的联系方式。图标按 `socialLinks` 数组的顺序显示。修改 `email` 即可更新邮箱提示和收件人。新增链接时，在文件顶部导入图标，并在数组中添加包含 `name`、`href` 和 `icon` 的条目。
 
@@ -126,8 +127,10 @@ draft: true
 
 | 字段 | 是否必填 | 说明 |
 | --- | --- | --- |
-| `title` | 是 | 文章标题，也用于分享图 |
-| `description` | 是 | 文章摘要、页面描述和社交卡片描述，不参与站内文章搜索 |
+| `title` | 是 | 文章标题，默认也用作分享标题 |
+| `description` | 是 | 文章摘要和页面描述，默认也用作分享摘要，不参与站内文章搜索 |
+| `shareTitle` | 否 | 单独设置分享标题，自动生成的封面也使用它 |
+| `shareDescription` | 否 | 单独设置分享摘要，建议用一两句话交代文章中最有意思的细节 |
 | `pubDate` | 是 | 发布日期，用于排序，建议使用 YYYY-MM-DD |
 | `updatedDate` | 否 | 文章最后更新日期 |
 | `tags` | 否 | 只填写能帮助读者查找同类文章的主题。可省略或填 `[]`，此时不显示标签栏。构建时会去掉首尾空格、空字符串和重复项。 |
@@ -140,7 +143,18 @@ draft: true
 
 `src/utils/blog.ts` 统一筛选、排序、日期显示、标签链接和阅读时长估算。日期按上海时区显示。相邻导航中“上一篇”指更早发布的文章。
 
-若未设置 `heroImage`，`src/pages/og/[...slug].jpg.ts` 会基于 BG.jpg、文章标题、作者和日期生成 1200 × 630 的 JPG。构建时读取 WOFF2 字体，将背景、暗色遮罩和署名合成一次，复用内存中的像素数据，再逐篇绘制标题和日期。长标题最多显示三行。分享长标题或含特殊符号的文章时，可以手动指定封面。检查 `dist/og/` 可查看构建结果。
+### 分享链接预览
+
+在文章开头的两个 `---` 之间按需添加以下字段。它们只影响链接预览和系统分享，站内列表、文章正文与 RSS 继续使用原来的标题和摘要。
+
+```yaml
+shareTitle: 个人网站加载慢，先改哪里？
+shareDescription: 手机上的小卡片需要下载几千像素的原图吗？从图片、视频和字体入手，给首屏减减负。
+```
+
+`src/utils/share.ts` 统一选择文案和封面。未指定 `heroImage` 时，`src/pages/og/[...slug].jpg.ts` 复用 BG.jpg 的取景和渐变底图，用项目字体绘制标题、首个标签和日期，生成 1200 × 630 的 JPG。标题优先在标点处断行，最多显示三行。如需指定特殊字体或插画，填写 `heroImage` 即可替换整张图。
+
+执行 `npm run build` 后可在 `dist/og/` 查看文章封面，`default.jpg`、`pages/blog.jpg` 和 `pages/about.jpg` 分别对应首页、博客列表与关于页。运行 `npm run check:links` 可检查分享地址、图片路径及两组预览字段是否一致。外部应用读取静态页面时默认拿到中文文案，可能会自行裁图、隐藏摘要或暂时保留旧预览。
 
 ## 图片、视频、字体与样式
 

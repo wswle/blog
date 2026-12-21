@@ -10,6 +10,8 @@ const blog = defineCollection({
   schema: z.object({ // 使用 Zod 定义 Frontmatter 的类型和验证规则
     title: z.string(), // 文章标题，必填字符串
     description: z.string(), // 文章描述，必填字符串
+    shareTitle: z.string().trim().optional(),
+    shareDescription: z.string().trim().optional(),
     pubDate: z.coerce.date(), // 发布日期，将字符串自动转换为 Date 对象，必填
     updatedDate: z.coerce.date().optional(), // 更新日期，可选字段，如果有则自动转换为 Date
     heroImage: z.string().optional(), // 封面图片，可选字段

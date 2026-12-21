@@ -22,7 +22,6 @@ export default {
     "article.themeSwitch": "Switch article background theme",
     "article.themeDark": "Dark",
     "article.themeGlass": "Glass",
-    "article.shareMessage": "An article worth reading",
     "article.contents": "On this page",
     "article.more": "More posts",
     "article.prev": "Previous post",
@@ -161,6 +160,12 @@ export default {
     "sidebar.interests": "Interests",
     "sidebar.recent": "Recent posts",
 
+    "share.home": "{author}’s personal space",
+    "share.homeDescription": "My favorite sites and tools, along with stories from writing code and playing games.",
+    "share.blog": "{author}’s blog",
+    "share.blogDescription": "Notes on front-end development, AI and everyday puzzles, from a link that won’t click to a long wait for the bus.",
+    "share.about": "About {author}",
+    "share.aboutDescription": "Hi, I’m {author}. This is where I collect useful sites and software and write about what I learn.",
     "site.title": "{author} | Personal site",
     "site.description": "Notes, projects and everyday discoveries by {author}.",
 

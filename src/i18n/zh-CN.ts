@@ -9,7 +9,6 @@ export default {
     "article.themeSwitch": "切换文章背景主题",
     "article.themeDark": "深色背景",
     "article.themeGlass": "透明背景",
-    "article.shareMessage": "分享一篇很棒的文章",
     "article.contents": "文章目录",
     "article.more": "相邻文章",
     "article.prev": "上一篇",
@@ -148,6 +147,12 @@ export default {
     "sidebar.interests": "兴趣标签",
     "sidebar.recent": "最新文章",
 
+    "share.home": "{author} 的个人空间",
+    "share.homeDescription": "这里有我常用的网站和工具，也有写代码、玩游戏时记下的故事。",
+    "share.blog": "{author} 的博客",
+    "share.blogDescription": "从网页上点不到的链接，到公交站多等的几分钟。写前端、AI，也写生活里的小问题。",
+    "share.about": "关于 {author}",
+    "share.aboutDescription": "你好，我是 {author}。这里是我整理网站、收藏软件和写文章的地方。",
     "site.title": "{author} | 个人空间",
     "site.description": "{author} 的个人空间，记录学习、折腾和日常发现。",
 

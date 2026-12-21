@@ -1,6 +1,8 @@
 ---
 title: 从手机到桌面：更舒服的响应式布局
 description: 用内容宽度、弹性网格和合理断点，让同一页面适应不同屏幕。
+shareTitle: 从手机到桌面，网页怎样排更好读？
+shareDescription: 一行文字多长合适？两列卡片什么时候该变成一列？从内容需要的空间开始设计。
 pubDate: 2026-12-02
 tags: [前端]
 draft: false

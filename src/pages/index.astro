@@ -4,9 +4,10 @@ import WebBlogSwitcher from "../layouts/WebBlogSwitcher.astro";
 import Sidebar from "../components/Sidebar.astro";
 import WebsiteGrid from "../components/WebsiteGrid.astro";
 import HeaderSection from "../components/HeaderSection.astro";
+import { pageCards } from "../utils/share";
 ---
 
-<Layout>
+<Layout share={pageCards.home}>
     <HeaderSection slot="intro" />
     <Sidebar slot="sidebar" />
     <Fragment slot="content">

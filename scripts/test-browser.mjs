@@ -53,9 +53,13 @@ try {
         await loc(`[data-locale="${lang}"]`).click();
         assert.equal(await loc("html").getAttribute("lang"), lang);
     };
+    const shareMeta = key => loc(`meta[property="og:${key}"]`).getAttribute("content");
+    const homeTitle = await shareMeta("title");
     assert.equal(await loc("header nav a:visible").count(), await loc("footer nav a").count());
     for (const lang of ["en", "zh-CN"]) {
         await changeLanguage(lang);
+        assert.equal((await shareMeta("title")) === homeTitle, lang === "zh-CN");
+        assert.equal(await shareMeta("description"), await loc('meta[name="twitter:description"]').getAttribute("content"));
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
         const sidebar = await loc("#sidebar").boundingBox();
         const footer = await loc("footer").boundingBox();
@@ -466,6 +470,17 @@ try {
         await backToTop.click();
         await page.waitForFunction(() => scrollY === 0);
         await readingSpace.evaluate(style => style.remove());
+        // 在浏览器内截取参数，核对系统分享和页面预览使用相同文案。
+        await page.evaluate(() => {
+            Object.defineProperty(navigator, "share", {
+                configurable: true,
+                value: async data => { window.sharedArticle = data; },
+            });
+        });
+        await loc("#share-article").click();
+        assert.deepEqual(await page.evaluate(() => window.sharedArticle), {
+            title: await shareMeta("title"), text: await shareMeta("description"), url: page.url(),
+        });
         // 模拟复制成功和被拒绝两条路径，不触发系统分享或覆盖真实剪贴板。
         for (const [width, lang, allowed] of [[1280, "zh-CN", true], [768, "en", true], [640, "zh-CN", false], [320, "en", false]]) {
             await page.setViewportSize({ width, height: 800 });

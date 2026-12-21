@@ -1,5 +1,9 @@
 ---
 import { siteConfig } from "../config/site";
+import ShareMeta from "../components/ShareMeta.astro";
+import { pageCards } from "../utils/share";
+
+const canonical = new URL("/", Astro.site ?? Astro.url);
 ---
 
 <!doctype html>
@@ -8,7 +12,8 @@ import { siteConfig } from "../config/site";
         <meta charset="UTF-8" />
         <title>{siteConfig.title}</title>
         <meta name="robots" content="noindex" />
-        <link rel="canonical" href={new URL("/", Astro.site ?? Astro.url)} />
+        <link rel="canonical" href={canonical} />
+        <ShareMeta card={pageCards.home} canonical={canonical} />
         <!-- 本地预览和不支持 _redirects 的静态托管也能打开旧书签。 -->
         <script is:inline>location.replace("/" + location.search + location.hash);</script>
         <noscript><meta http-equiv="refresh" content="0;url=/" /></noscript>

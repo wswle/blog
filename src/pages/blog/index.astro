@@ -8,6 +8,7 @@ import Label from "../../components/Label.astro";
 import { clientMessages, tagKey, translatedAttribute } from "../../i18n";
 import { validateTranslations } from "../../i18n/validate";
 import { getPosts, readingMinutes } from "../../utils/blog";
+import { pageCards } from "../../utils/share";
 import PostTags from "../../components/PostTags.astro";
 import archiveSource from "../../scripts/blog-archive.js?raw";
 
@@ -21,7 +22,7 @@ const messages = clientMessages(["blog.page", "blog.count", "blog.total", "blog.
 if (import.meta.env.PROD) validateTranslations(tags);
 ---
 
-<Layout titleKey="blog.title" descriptionKey="blog.description" contentWidth="wide">
+<Layout titleKey="blog.title" descriptionKey="blog.description" share={pageCards.blog} contentWidth="wide">
     <Fragment slot="content">
     <section class="w-full rounded-[28px] border border-white/10 bg-zinc-950/80 p-5 shadow-xl sm:p-8 md:px-10 md:py-10" aria-labelledby="blog-title">
         <a href="/" class="text-xs text-zinc-300 hover:text-white sm:text-sm">← <Label id="nav.back" /></a>

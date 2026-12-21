@@ -1,6 +1,7 @@
 ---
 title: 问 AI 之前，先删掉「我打算」
 description: 读书会有十二把椅子，群里却有三十个人抢名额。用一道具体的决策题，试试怎样让 AI 找出你没问到的问题。
+shareDescription: 读书会明明空着三把椅子，候补读者却进不去。问 AI 该收多少押金之前，先换个问法。
 pubDate: 2026-12-15
 tags: [AI]
 draft: false

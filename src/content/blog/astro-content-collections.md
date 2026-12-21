@@ -1,6 +1,8 @@
 ---
 title: 用 Astro 内容集合管理博客文章
 description: 把文章元数据、列表、详情页和 RSS 放进一条清晰的内容工作流。
+shareTitle: 用 Astro 写博客，如何管理文章？
+shareDescription: 只写一份 Markdown，怎样让博客列表、文章页和 RSS 一起更新？
 pubDate: 2026-12-04
 tags: [前端]
 draft: false
