@@ -59,14 +59,16 @@ if (import.meta.env.PROD) validateTranslations(tags);
             <!-- 分段收到 HTML 时也先隐藏未筛选的列表。禁用脚本时展示全部文章。 -->
             <script is:inline hidden>document.getElementById("blog-articles").hidden = true;</script>
             {posts.length ? posts.map((post) => (
-                <article data-blog-card class="grid grid-cols-1 grid-rows-[auto_auto_auto_2rem] rounded-2xl border border-white/10 bg-zinc-950/75 px-5 py-6 transition hover:border-pink-300/40 sm:px-6 [&[hidden]]:hidden">
-                    <p class="truncate text-xs text-zinc-400 sm:text-sm">
+                <article data-blog-card class="glass-surface grid grid-cols-1 grid-rows-[auto_auto_auto_2rem] rounded-2xl px-5 py-6 transition hover:border-pink-300/60 sm:px-6 [&[hidden]]:hidden">
+                    <p class="truncate text-xs text-zinc-300 sm:text-sm">
                         <PostDate date={post.data.pubDate} /> · <Label id="article.reading" values={{ minutes: readingMinutes(post.body ?? "") }} />
                     </p>
                     <h2 lang="zh-CN" class="mt-2 text-base font-semibold text-white sm:text-lg lg:text-xl">
                         <a data-search-field class="block truncate hover:text-pink-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-300" href={`/blog/${post.slug}/`} title={post.data.title}>{post.data.title}</a>
                     </h2>
-                    <p lang="zh-CN" class="blog-summary mb-4 mt-2 line-clamp-2 h-12 font-body text-sm leading-6 text-zinc-300 [overflow-wrap:anywhere] sm:h-14 sm:text-base sm:leading-7 lg:h-16 lg:text-lg lg:leading-8" title={post.data.description}>{post.data.description}</p>
+                    <p lang="zh-CN" class="blog-summary mb-4 mt-2 line-clamp-2 h-12 font-body text-sm leading-6 text-zinc-300 [overflow-wrap:anywhere] sm:h-14 sm:text-base sm:leading-7 lg:h-16 lg:text-lg lg:leading-8" title={post.data.description}>
+                        <span class="block">{post.data.description}</span>
+                    </p>
                     <PostTags class="!flex-nowrap whitespace-nowrap" tags={post.data.tags} />
                 </article>
             )) : (
@@ -86,6 +88,8 @@ if (import.meta.env.PROD) validateTranslations(tags);
 </Layout>
 
 <style is:global>
+    #blog-articles mark { text-shadow: none; }
+
     /* 只改变前文的省略方向，bdi 保持原有中英文和标点顺序。 */
     #blog-articles [data-search-field]:has(> mark) { display: flex; }
     #blog-articles [data-search-field] > :is(span, mark) {
@@ -96,12 +100,12 @@ if (import.meta.env.PROD) validateTranslations(tags);
     #blog-articles [data-search-field] > span:first-child { direction: rtl; }
     #blog-articles [data-search-field] > mark { flex: none; max-width: 100%; }
 
-    /* 只让摘要下半部分的文字绕开右侧留白，第一行仍占满整行。 */
-    .blog-summary::before {
+    /* 浮动留白放在内层，避免 WebKit 把它当作截断容器的第一项，将摘要挤出可见区域。 */
+    .blog-summary > span::before {
         content: "";
         float: right;
         width: clamp(1em, 8%, 2em);
-        height: 100%;
+        height: 2lh;
         shape-outside: inset(50% 0 0);
     }
 

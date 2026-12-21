@@ -202,11 +202,26 @@ try {
     assert.match(await page.title(), /^关于/);
     await checkNav("/about/");
 
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 393, height: 852 });
     const archive = await checkFirstPaint(page, "/blog/?page=2", async () => ({
         cards: await loc("[data-blog-card]:visible h2 a").evaluateAll(links => links.map(a => a.href)),
         count: await loc("#blog-result-count").allInnerTexts(),
     }));
+    const checkSummaries = async () => {
+        // 容器有高度时文字仍可能被裁掉，直接测量首行文字的位置。
+        await loc("[data-blog-card]:visible .blog-summary").evaluateAll(summaries => {
+            for (const summary of summaries) {
+                const box = summary.getBoundingClientRect();
+                const range = document.createRange();
+                range.selectNodeContents(summary.querySelector("span"));
+                const first = range.getClientRects()[0];
+                if (!first || !first.width || first.top < box.top || first.bottom > box.top + box.height / 2 + 1) {
+                    throw new Error(`博客摘要首行被裁切：${summary.title}`);
+                }
+            }
+        });
+    };
+    await checkSummaries();
     await checkNav("/blog/");
     const articles = await loc("[data-blog-card] h2 a").evaluateAll(links => links.map(a => a.href));
     const total = articles.length;
@@ -254,14 +269,16 @@ try {
                     return card.getBoundingClientRect().height;
                 }));
                 for (const height of heights) cardHeights.get(tier).add(height);
+                await checkSummaries();
                 if (width === 535) {
                     const lines = await loc("[data-blog-card]:visible .blog-summary").first().evaluate(summary => {
                         // 用等宽汉字测量实际断行，避免标点避头尾规则干扰判断。
-                        const probe = summary.cloneNode(false);
-                        probe.textContent = "字".repeat(100);
+                        const probe = summary.cloneNode(true);
+                        const text = probe.querySelector("span");
+                        text.textContent = "字".repeat(100);
                         summary.after(probe);
                         const range = document.createRange();
-                        range.selectNodeContents(probe);
+                        range.selectNodeContents(text);
                         const rows = new Map();
                         for (const rect of range.getClientRects()) {
                             rows.set(rect.top, Math.max(rows.get(rect.top) ?? 0, rect.width));
