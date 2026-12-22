@@ -32,7 +32,7 @@ export function articleCard({ slug, data }: CollectionEntry<"blog">): ShareCard 
     return {
         title: data.shareTitle || data.title,
         description: data.shareDescription || data.description,
-        cover: slug,
+        cover: `posts/${slug}`,
         image: data.heroImage,
     };
 }

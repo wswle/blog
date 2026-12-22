@@ -1,6 +1,6 @@
 import type zh from "./zh-CN";
 
-// 只用于窄屏分类按钮，卡片和搜索继续使用完整分类名。
+// 窄屏按钮使用简称，搜索同时匹配简称和全称。
 export const compactFilters: Partial<Record<keyof typeof zh, string>> = {
     "category.mail": "Mail",
     "category.ai": "AI",

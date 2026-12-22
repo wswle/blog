@@ -37,6 +37,7 @@ const messages = clientMessages(["web.single", "web.count"]);
                 type="button"
                 data-site-filter={category}
                 data-original-category={searchTerms(category)[0]}
+                data-category-alias={compactFilters[category]}
                 {...compactFilters[category] && translatedAttribute("title", category)}
                 aria-pressed={index === 0 ? "true" : "false"}
                 class="filter-pill sm:min-w-max"
@@ -108,18 +109,23 @@ const messages = clientMessages(["web.single", "web.count"]);
 
 <script>
     import { createClientTranslator, locale } from "../i18n/runtime";
+    import { highlightMatches } from "../scripts/highlight.js";
 
     const section = document.getElementById("web-collection");
     const t = createClientTranslator<"web.single" | "web.count">(section);
     const filters = [...document.querySelectorAll<HTMLButtonElement>("[data-site-filter]")];
+    const aliases = new Map(filters.map(button => [button.dataset.siteFilter, button.dataset.categoryAlias]));
     const cards = [...document.querySelectorAll<HTMLAnchorElement>("[data-site-card]")].map(card => {
         const content = card.querySelector<HTMLElement>("[data-site-text]")!;
+        const category = card.dataset.category ?? "";
+        const alias = aliases.get(category) ?? "";
         return {
             card,
             content,
             detail: content.querySelector<HTMLElement>("[data-match-detail]")!,
-            category: card.dataset.category ?? "",
-            searchText: card.dataset.search ?? "",
+            category,
+            alias,
+            searchText: [card.dataset.search, alias.toLowerCase()].join("\n"),
             hostname: card.hostname,
         };
     });
@@ -131,7 +137,7 @@ const messages = clientMessages(["web.single", "web.count"]);
     const storageKey = "iamwle:website-category";
     const all = filters[0].dataset.siteFilter!;
     let selected = all;
-    let hasHighlights = false;
+    const highlights = new Map<HTMLSpanElement, Text>();
     try {
         const saved = localStorage.getItem(storageKey);
         const match = filters.find(button => button.dataset.siteFilter === saved || button.dataset.originalCategory === saved);
@@ -143,19 +149,14 @@ const messages = clientMessages(["web.single", "web.count"]);
     type SiteCard = typeof cards[number];
 
     function clearHighlights() {
-        const parents = new Set<Node>();
-        for (const mark of list.querySelectorAll("mark")) {
-            parents.add(mark.parentNode!);
-            mark.replaceWith(mark.textContent ?? "");
-        }
-        for (const parent of parents) parent.normalize();
+        for (const [wrapper, original] of highlights) wrapper.replaceWith(original);
+        highlights.clear();
         for (const item of cards) {
             if (!item.detail.hidden) {
                 item.detail.hidden = true;
                 item.detail.replaceChildren();
             }
         }
-        hasHighlights = false;
     }
 
     function highlight(item: SiteCard, query: string, currentLocale: string) {
@@ -173,34 +174,28 @@ const messages = clientMessages(["web.single", "web.count"]);
             }
             matches.push(node);
         }
-        // 命中另一种语言或域名时，让用户也能看见匹配的原因。
-        if (!matches.length && (alternate || item.hostname.includes(query))) {
-            const text = document.createTextNode(alternate || item.hostname);
+        // 简称、其他语言和域名可能不在卡片正文中，沿用已有的匹配说明。
+        if (!matches.length) {
+            const detail = alternate || (item.hostname.includes(query) ? item.hostname : item.alias);
+            if (!detail) return;
+            const text = document.createTextNode(detail);
             item.detail.append(text);
             item.detail.hidden = false;
             matches.push(text);
         }
         for (const node of matches) {
-            const lower = node.data.toLowerCase();
-            const result = document.createDocumentFragment();
-            let start = 0;
-            for (let i = lower.indexOf(query); i !== -1; i = lower.indexOf(query, start)) {
-                const mark = document.createElement("mark");
-                mark.className = "rounded-sm bg-pink-200 text-zinc-950";
-                mark.textContent = node.data.slice(i, i + query.length);
-                result.append(node.data.slice(start, i), mark);
-                start = i + query.length;
-            }
-            result.append(node.data.slice(start));
+            const result = document.createElement("span");
+            if (node.parentElement?.closest("[data-site-name]")) result.setAttribute("data-search-field", "");
+            if (!highlightMatches(result, node.data, query)) continue;
             node.replaceWith(result);
+            highlights.set(result, node);
         }
-        if (matches.length) hasHighlights = true;
     }
 
     function renderSites() {
         const query = search.value.trim().toLowerCase();
         clearQuery.hidden = !search.value;
-        if (hasHighlights) clearHighlights();
+        if (highlights.size) clearHighlights();
         const currentLocale = locale();
         let visible = 0;
         list.toggleAttribute("data-filtered", selected !== all);

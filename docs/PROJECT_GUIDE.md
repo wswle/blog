@@ -82,7 +82,9 @@
 
 屏幕宽度小于 640px 时，分类按钮按三列等宽排列。更宽的屏幕默认每行最多五个按钮，各行填满可用宽度。分类区本身达到 45rem（中文）或 62rem（英文）后，当前九个按钮可以排成一行。侧栏展开占用的宽度会自动扣除。
 
-手机上的英文分类名太长时，可在 `src/i18n/en.ts` 的 `compactFilters` 中给同一个分类键设置简称。省略这项配置时显示全称。网站卡片和宽屏分类按钮始终使用全称。
+手机上的英文分类名太长时，可在 `src/i18n/en.ts` 的 `compactFilters` 中给同一个分类键设置简称。省略这项配置时显示全称。网站卡片和宽屏分类按钮始终使用全称。中英文界面都能用全称或简称搜索，例如输入 `Media` 或 `Entertainment` 都能找到影音娱乐分类下的网站。
+
+网站名和博客标题共用 `src/scripts/highlight.js`。搜索时，单行文字优先显示第一次命中的关键词，空间不足时省略前后文。清空搜索后恢复原来的显示方式。
 
 在 `src/config/websites.ts` 的 `sites` 数组中新增一项即可自动创建相应分类。下面的例子需要在两份语言包中添加 `category.dev`（开发 / Development）和 `bookmark.typescript`（阅读 TypeScript 手册与示例。 / Read the TypeScript handbook and examples.）。不需要翻译的品牌名可以直接填写。
 
@@ -154,14 +156,16 @@ shareDescription: 手机上的小卡片需要下载几千像素的原图吗？�
 
 `src/utils/share.ts` 统一选择文案和封面。未指定 `heroImage` 时，`src/pages/og/[...slug].jpg.ts` 复用 BG.jpg 的取景和渐变底图，用项目字体绘制标题、首个标签和日期，生成 1200 × 630 的 JPG。标题优先在标点处断行，最多显示三行。如需指定特殊字体或插画，填写 `heroImage` 即可替换整张图。
 
-执行 `npm run build` 后可在 `dist/og/` 查看文章封面，`default.jpg`、`pages/blog.jpg` 和 `pages/about.jpg` 分别对应首页、博客列表与关于页。运行 `npm run check:links` 可检查分享地址、图片路径及两组预览字段是否一致。外部应用读取静态页面时默认拿到中文文案，可能会自行裁图、隐藏摘要或暂时保留旧预览。
+执行 `npm run build` 后，文章封面保存在 `dist/og/posts/`。首页、博客列表与关于页分别使用 `dist/og/default.jpg`、`dist/og/pages/blog.jpg` 和 `dist/og/pages/about.jpg`。即使新文章名为 `default.md` 也不会覆盖首页封面。`public/_redirects` 保留旧版文章封面的跳转规则，新增文章无需添加规则。
+
+使用文章页的分享按钮时，系统分享和自动复制都使用页面的规范网址（`canonical`），去掉来源参数和章节定位，保留当前阅读位置。外部应用读取静态页面时默认拿到中文文案，可能会自行裁图、隐藏摘要或暂时保留旧预览。
 
 ## 图片、视频、字体与样式
 
 - 替换 `public/images/BG.jpg` 可更换主页、博客、关于和 404 的背景。文件名区分大小写，保留原始 JPG 的公开链接。
 - `src/utils/backgrounds.ts` 定义尺寸组合，`src/pages/media/[variant].webp.ts` 使用 Sharp 在构建时输出 `dist/media/`。竖屏图片居中裁剪。更换原图时可按主体位置调整取景和最大宽度。缓存期间旧图可能暂时可见。
 - 正文图片可以写成 `![图片说明](/images/example.webp)`。视频可在 Markdown 中使用 `<video controls playsinline preload="none" src="https://example.com/clip.mp4"></video>`，发布前替换示例链接。媒体较大时可直接使用有访问权限的外部存储链接。
-- `.gitignore` 仅放行 `public/images/`、`public/_headers` 和 `public/favicon.svg`。若新增 `public/video/` 并需要随 Git 发布，记得添加 `!/public/video/`。
+- `.gitignore` 仅放行 `public/images/`、`public/_headers`、`public/_redirects` 和 `public/favicon.svg`。若新增 `public/video/` 并需要随 Git 发布，记得添加 `!/public/video/`。
 - `src/styles/global.css` 定义全局字体、焦点和小屏输入框样式。`tailwind.config.js` 定义字号、阴影、动画和排版。`font-sans` 用于手写风格界面，`font-body` 使用系统字体显示长正文。
 - `scripts/site-assets.mjs` 开发时提供完整中文字体，生产构建从组件、配置和文章元数据提取所需字符，生成 `src/assets/ui.woff2`。该文件无需提交。额外的动态文案来源可加入脚本的文件筛选规则。构建结束时会复制字体和图标许可到 `dist/licenses/` 并排除输出中的 `.DS_Store`。
 - `astro.config.mjs` 注册 MDX、Tailwind、资源处理和站点地图。`postcss.config.js` 管理 CSS 处理，`tsconfig.json` 使用 Astro 的严格类型配置。
@@ -193,7 +197,7 @@ import Layout from "../layouts/Layout.astro";
 | --- | --- |
 | `npm run check` | Astro 组件和 TypeScript 类型 |
 | `npm run build` | 翻译完整性与生产构建 |
-| `npm run check:links` | 检查 `dist/` 内的站内链接、锚点和资源文件，跳过外部网址 |
+| `npm run check:links` | 检查站内链接、锚点和资源文件，核对规范网址、Open Graph 与 Twitter 预览字段，以及自动生成封面的路径、格式和尺寸。不会访问外部网址。 |
 | `npm run test:browser` | 使用本机 Chrome 和临时预览服务，对比外部脚本加载前后的侧栏位置、分页内容和文章标题位置，测试导航高亮、键盘操作、英文排版、长标题搜索高亮、越界页码纠正、主题记忆、分享提示和无脚本访问。测试仅在浏览器响应里复制文章卡片，项目文件不会出现测试文章。 |
 
 ### Cloudflare Workers 静态发布

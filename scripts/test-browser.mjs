@@ -134,6 +134,37 @@ try {
     await page.setViewportSize({ width: 320, height: 680 });
     const search = loc("#site-search");
     const originalSites = await loc("#site-list").textContent();
+    const video = loc('[data-site-filter="category.video"]');
+    const mediaCards = loc('[data-site-card][data-category="category.video"]');
+    const videoCount = await mediaCards.count();
+    assert.equal(await video.innerText(), "Media");
+    await search.fill("mEdIa");
+    assert.equal(await mediaCards.filter({ has: loc("mark:visible") }).count(), videoCount);
+    await video.click();
+    assert.equal(await loc("[data-site-card]:visible").count(), videoCount);
+    await search.fill("Entertainment");
+    assert.equal(await mediaCards.locator("[data-site-badge] mark:visible").count(), videoCount);
+    await loc('[data-site-filter="filter.all"]').click();
+
+    const checkSingleLineMatch = async (field, widths) => {
+        for (const width of widths) {
+            await page.setViewportSize({ width, height: 800 });
+            const inView = await field.evaluate(async element => {
+                await document.fonts.ready;
+                const box = element.getBoundingClientRect();
+                const range = document.createRange();
+                range.selectNodeContents(element.querySelector("mark"));
+                const hit = range.getBoundingClientRect();
+                return hit.width > 0 && hit.left >= box.left - 0.5 && hit.right <= box.right + 0.5
+                    && box.height === parseFloat(getComputedStyle(element).lineHeight);
+            });
+            assert(inView, `${width}px 末尾的高亮应完整可见并保持单行`);
+        }
+    };
+    await search.fill("Intelligence");
+    const longName = loc("[data-site-name]:visible").filter({ hasText: "SpaceX Super Intelligence" });
+    await checkSingleLineMatch(longName, [320, 390, 640, 1280]);
+    await page.setViewportSize({ width: 320, height: 680 });
     for (const query of ["a", "ai", "a", ""]) await search.fill(query);
     assert.equal(await loc("#site-list mark").count(), 0);
     assert.equal(await loc("#site-list").textContent(), originalSites, "反复搜索后应完整还原网站文字");
@@ -470,8 +501,11 @@ try {
         await backToTop.click();
         await page.waitForFunction(() => scrollY === 0);
         await readingSpace.evaluate(style => style.remove());
-        // 在浏览器内截取参数，核对系统分享和页面预览使用相同文案。
+        // 从带来源参数和章节定位的地址分享，保留当前页面的位置。
+        const canonical = await loc('link[rel="canonical"]').getAttribute("href");
+        assert.equal(canonical, await shareMeta("url"));
         await page.evaluate(() => {
+            history.replaceState(history.state, "", "?utm_source=example#from-toc");
             Object.defineProperty(navigator, "share", {
                 configurable: true,
                 value: async data => { window.sharedArticle = data; },
@@ -479,16 +513,20 @@ try {
         });
         await loc("#share-article").click();
         assert.deepEqual(await page.evaluate(() => window.sharedArticle), {
-            title: await shareMeta("title"), text: await shareMeta("description"), url: page.url(),
+            title: await shareMeta("title"), text: await shareMeta("description"), url: canonical,
         });
         // 模拟复制成功和被拒绝两条路径，不触发系统分享或覆盖真实剪贴板。
         for (const [width, lang, allowed] of [[1280, "zh-CN", true], [768, "en", true], [640, "zh-CN", false], [320, "en", false]]) {
             await page.setViewportSize({ width, height: 800 });
             await changeLanguage(lang);
             await page.evaluate(async allowed => {
+                window.copiedURL = null;
                 Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
                 Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
-                    async writeText() { if (!allowed) throw new Error("denied"); },
+                    async writeText(value) {
+                        if (!allowed) throw new Error("denied");
+                        window.copiedURL = value;
+                    },
                 } });
                 await document.fonts.ready;
             }, allowed);
@@ -497,6 +535,8 @@ try {
             await loc("#share-article").click();
             const key = allowed ? "article.linkCopied" : "article.copyAddress";
             await loc(`#share-status[data-message="${key}"]`).waitFor();
+            assert.equal(await page.evaluate(() => window.copiedURL), allowed ? canonical : null);
+            assert(page.url().endsWith("?utm_source=example#from-toc"));
             assert.equal(await titleOffset(), beforeShare, "分享提示不能推移文章标题");
             const status = await loc("#share-status").boundingBox();
             const heading = await loc("article h1").boundingBox();
@@ -535,19 +575,7 @@ try {
         assert.equal(await description.locator("mark").count(), 0);
         await input.fill("C++");
         assert.equal(await title.locator("mark").innerText(), "C++");
-        for (const width of [320, 375, 768]) {
-            await page.setViewportSize({ width, height: 800 });
-            const inView = await title.locator("a").evaluate(async link => {
-                await document.fonts.ready;
-                const box = link.getBoundingClientRect();
-                const range = document.createRange();
-                range.selectNodeContents(link.querySelector("mark"));
-                const hit = range.getBoundingClientRect();
-                return hit.width > 0 && hit.left >= box.left - 0.5 && hit.right <= box.right + 0.5
-                    && box.height === parseFloat(getComputedStyle(link).lineHeight);
-            });
-            assert(inView, `${width}px 长标题末尾的高亮应完整可见并保持单行`);
-        }
+        await checkSingleLineMatch(title.locator("a"), [320, 375, 768]);
         assert.equal(await title.textContent(), fullTitle, "省略前后文时应保留完整标题");
         await input.fill("");
         assert.equal(await title.locator("a > *").count(), 0, "清空搜索后恢复原始标题");

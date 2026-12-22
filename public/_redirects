@@ -1,2 +1,14 @@
 /homepage  /  301
 /homepage/  /  301
+
+# 已发布的文章封面旧地址
+/og/a-click-at-the-footer.jpg      /og/posts/a-click-at-the-footer.jpg      301
+/og/astro-content-collections.jpg  /og/posts/astro-content-collections.jpg  301
+/og/before-asking-ai.jpg           /og/posts/before-asking-ai.jpg           301
+/og/bus-stop-arithmetic.jpg        /og/posts/bus-stop-arithmetic.jpg        301
+/og/fast-personal-website.jpg      /og/posts/fast-personal-website.jpg      301
+/og/how-to-write-a-clear-prompt.jpg /og/posts/how-to-write-a-clear-prompt.jpg 301
+/og/last-night-online.jpg          /og/posts/last-night-online.jpg          301
+/og/responsive-layout-principles.jpg /og/posts/responsive-layout-principles.jpg 301
+/og/transparent-glass-ui.jpg       /og/posts/transparent-glass-ui.jpg       301
+/og/what-the-screenshot-keeps.jpg  /og/posts/what-the-screenshot-keeps.jpg  301

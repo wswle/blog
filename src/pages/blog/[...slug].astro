@@ -381,7 +381,9 @@ const messages = clientMessages([
     share.addEventListener("click", async () => {
         clearTimeout(shareTimer);
         message(status);
-        const url = location.href;
+        // 分享整篇文章，保留读者当前的章节位置和地址栏。
+        const url = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href
+            || location.origin + location.pathname;
         if (navigator.share) {
             try {
                 await navigator.share({

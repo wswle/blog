@@ -30,6 +30,16 @@
         @apply bg-pink-300/20 text-pink-100 ring-1 ring-inset ring-pink-300/60;
     }
 
+    /* 只改变前文的省略方向，bdi 保持原有中英文和标点顺序。 */
+    [data-search-field]:has(> mark) { display: flex; }
+    [data-search-field] > :is(span, mark) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: pre;
+    }
+    [data-search-field] > span:first-child { direction: rtl; }
+    [data-search-field] > mark { flex: none; max-width: 100%; }
+
     .glass-surface {
         position: relative;
         border: 1px solid rgb(255 255 255 / 34%);
