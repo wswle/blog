@@ -134,7 +134,7 @@ export default {
     "interest.web": "Web",
     "interest.sharing": "Sharing",
     "interest.resources": "Resources",
-    "interest.frontend": "Frontend",
+    "interest.thinking": "Thinking",
     "interest.relax": "Relaxing",
 
     "language.label": "Interface language",

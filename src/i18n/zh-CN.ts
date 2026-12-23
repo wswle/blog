@@ -121,7 +121,7 @@ export default {
     "interest.web": "网页",
     "interest.sharing": "分享",
     "interest.resources": "资源",
-    "interest.frontend": "前端",
+    "interest.thinking": "思考",
     "interest.relax": "躺平",
 
     "language.label": "界面语言",

@@ -9,6 +9,14 @@ const site = new URL(process.env.PUBLIC_SITE_URL || "https://www.iamwle.top").or
 
 export default defineConfig({
     site,
+    vite: {
+        build: {
+            // 文章页共用同一份样式，即使小于 4 KB 也避免逐篇内联。
+            assetsInlineLimit(filename, content) {
+                if (filename.endsWith(".css") && content.includes(".article-glass")) return false;
+            },
+        },
+    },
     integrations: [
         siteAssets,
         mdx(),

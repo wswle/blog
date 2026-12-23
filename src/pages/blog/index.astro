@@ -22,6 +22,7 @@ const archiveScript = outputFiles[0].text.trim();
 const posts = await getPosts();
 const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((a, b) => a.localeCompare(b, "zh-CN"));
 const pageSize = 6;
+const tagButtonClass = "filter-pill min-h-9 py-1.5 text-xs sm:text-sm lg:min-h-10 lg:text-base";
 const messages = clientMessages(["blog.page", "blog.count", "blog.total", "blog.single", "blog.allTags"]);
 if (import.meta.env.PROD) validateTranslations(tags);
 ---
@@ -47,9 +48,9 @@ if (import.meta.env.PROD) validateTranslations(tags);
                 <button type="button" id="clear-blog-filters" hidden class="min-h-9 rounded-xl border border-white/15 bg-white/5 px-3 text-xs text-zinc-200 transition hover:bg-white/10 sm:min-h-10 sm:px-3.5 sm:text-sm lg:min-h-11 lg:px-4"><Label id="filter.clear" /></button>
                 {tags.length > 0 && (
                     <div id="blog-tags" class="blog-tags flex w-full flex-wrap gap-2 max-sm:peer-aria-[expanded=false]:hidden" role="group" {...translatedAttribute("aria-label", "blog.filter")}>
-                        <button type="button" data-tag-filter="all" aria-pressed="true" class="filter-pill group !min-h-9 !py-1.5 !text-xs sm:!min-h-9 sm:!py-1.5 sm:!text-sm lg:!min-h-10 lg:!py-1.5 lg:!text-base"><Label id="filter.all" /><span class="ml-1.5 text-[11px] text-zinc-400 group-aria-pressed:text-zinc-300 sm:text-xs">{posts.length}</span></button>
+                        <button type="button" data-tag-filter="all" aria-pressed="true" class:list={[tagButtonClass, "group"]}><Label id="filter.all" /><span class="ml-1.5 text-[11px] text-zinc-400 group-aria-pressed:text-zinc-300 sm:text-xs">{posts.length}</span></button>
                         {tags.map((tag) => (
-                            <button type="button" data-tag-filter={tag} aria-pressed="false" class="filter-pill !min-h-9 !py-1.5 !text-xs sm:!min-h-9 sm:!py-1.5 sm:!text-sm lg:!min-h-10 lg:!py-1.5 lg:!text-base"><Label id={tagKey(tag)} /></button>
+                            <button type="button" data-tag-filter={tag} aria-pressed="false" class={tagButtonClass}><Label id={tagKey(tag)} /></button>
                         ))}
                     </div>
                 )}

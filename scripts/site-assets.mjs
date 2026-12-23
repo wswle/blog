@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url";
 import subsetFont from "subset-font";
 
 const chinese = "node_modules/@fontsource/zcool-kuaile/files/zcool-kuaile-chinese-simplified-400-normal.woff2";
-const bodyOnlyKeys = /^\s*"(?:bookmark\.|web\.hint)/;
+// 正文字体、页面描述和分享卡片不使用界面手写体。
+const nonUiFontKeys = /^\s*"(?:bookmark\.|web\.hint"|share\.|(?:about|blog|site)\.description")/;
 const stripJsComments = (source) => source.replace(/\/\*[\s\S]*?\*\/|(^|[^:\\])\/\/.*$/gm, "$1");
 
 function extractTemplateText(astroSource) {
@@ -47,7 +48,7 @@ async function interfaceFont(command) {
         const path = join("src", file);
         if (file === "i18n/zh-CN.ts") {
             const content = stripJsComments(await readFile(path, "utf8"));
-            chunks.push(content.split(/\r?\n/).filter(line => !bodyOnlyKeys.test(line)).join("\n"));
+            chunks.push(content.split(/\r?\n/).filter(line => !nonUiFontKeys.test(line)).join("\n"));
         } else if (/^config\/.+\.ts$/.test(file)) {
             chunks.push(stripJsComments(await readFile(path, "utf8")));
         } else if (/^content\/blog\/.+\.mdx?$/.test(file)) {
