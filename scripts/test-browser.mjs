@@ -479,16 +479,23 @@ try {
         // 即使最新的文章只有一两行，也提供足够的滚动距离来检查按钮位置。
         const readingSpace = await page.addStyleTag({ content: "#post-body { min-height: 200vh }" });
         const backToTop = loc("#back-to-top");
-        for (const width of [320, 390, 767, 768, 1280, 1440]) {
+        for (const width of [1920, 1536, 1440, 1400, 1399, 1366, 1328, 1280, 1160, 768, 767, 390, 320, 1399, 1400]) {
             await page.setViewportSize({ width, height: 568 });
             await page.evaluate(() => scrollTo(0, innerHeight));
             await backToTop.waitFor({ state: "visible" });
             const button = await backToTop.boundingBox();
             const body = await loc("#post-body").boundingBox();
+            const article = await loc("#post-article").boundingBox();
+            const articleRight = article.x + article.width;
+            const screenGap = width >= 1536 ? 24 : 16;
             if (width < 768) {
-                const article = await loc("main article").boundingBox();
                 assert(button.y >= article.y + article.height, "窄屏返回顶部按钮应在正文下方");
             } else {
+                if (width - articleRight >= 44 + screenGap) {
+                    assert.equal(button.x + button.width, width - screenGap, `${width}px 下按钮应靠屏幕右侧`);
+                } else {
+                    assert.equal(button.x + button.width, articleRight, `${width}px 下按钮应与文章右边框对齐`);
+                }
                 assert(button.x >= body.x + body.width, "返回顶部按钮不能覆盖行尾");
                 assert(button.y + button.height <= 568, "宽屏滚动时应能看到返回顶部按钮");
             }

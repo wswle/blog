@@ -118,6 +118,14 @@ button, a {
     -webkit-tap-highlight-color: transparent;
 }
 
+/* 文章最宽 80rem，按钮和屏幕边距需 2.75rem + 1rem。外侧放不下时贴齐文章右边框。 */
+@media (min-width: 768px) and (width < 87.5rem) {
+    body:has(#post-article) .back-to-top-slot {
+        width: 2.5rem;
+        margin-right: max(1.5rem, 50% - 40rem);
+    }
+}
+
 :focus-visible {
     outline: 2px solid #f9a8d4;
     outline-offset: 3px;
