@@ -1,0 +1,17 @@
+---
+import Label from "../shared/Label.astro";
+import { tagKey } from "../../i18n";
+import { tagUrl } from "../../utils/blog";
+interface Props { tags: string[]; class?: string }
+const { tags, class: className } = Astro.props;
+---
+
+{tags.length > 0 && (
+    <div data-post-tags class:list={["flex flex-wrap gap-2", className]}>
+        {tags.map(tag => (
+            <a href={tagUrl(tag)} data-post-tag={tag} class="inline-flex min-h-8 items-center rounded-full bg-white/10 px-3 py-1 text-xs text-zinc-200 transition hover:bg-pink-300/20 hover:text-pink-200">
+                <Label id={tagKey(tag)} />
+            </a>
+        ))}
+    </div>
+)}

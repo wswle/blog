@@ -1,9 +1,0 @@
----
-import { keyFor, t, type Values } from "../i18n";
-
-interface Props { id: string; values?: Values }
-const { id, values } = Astro.props;
-const key = keyFor(id);
----
-
-{key ? <span><span data-ui="zh-CN">{t(key, values, "zh-CN")}</span><span data-ui="en">{t(key, values, "en")}</span></span> : id}

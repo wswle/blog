@@ -1,4 +1,4 @@
-import type { CollectionEntry } from "astro:content";
+import type { Post } from "./blog";
 import { siteConfig } from "../config/site";
 import { t, type Key } from "../i18n";
 
@@ -28,11 +28,11 @@ export const pageCards = {
     about: pageCard("pages/about", "share.about", "share.aboutDescription"),
 };
 
-export function articleCard({ slug, data }: CollectionEntry<"blog">): ShareCard {
+export function articleCard({ id, data }: Post): ShareCard {
     return {
         title: data.shareTitle || data.title,
         description: data.shareDescription || data.description,
-        cover: `posts/${slug}`,
+        cover: `posts/${id}`,
         image: data.heroImage,
     };
 }

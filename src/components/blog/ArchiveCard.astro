@@ -1,0 +1,22 @@
+---
+import { postUrl, readingMinutes, type Post } from "../../utils/blog";
+import Label from "../shared/Label.astro";
+import PostDate from "./PostDate.astro";
+import PostTags from "./PostTags.astro";
+
+interface Props { post: Post }
+const { post } = Astro.props;
+---
+
+<article data-blog-card class="glass-surface grid grid-cols-1 grid-rows-[auto_auto_auto_2rem] rounded-2xl px-5 py-6 transition hover:border-pink-300/60 sm:px-6 [&[hidden]]:hidden">
+    <p class="truncate text-xs text-zinc-300 sm:text-sm">
+        <PostDate date={post.data.pubDate} /> · <Label id="article.reading" values={{ minutes: readingMinutes(post.body ?? "") }} />
+    </p>
+    <h2 lang="zh-CN" class="mt-2 text-base font-semibold text-white sm:text-lg lg:text-xl">
+        <a data-search-field class="block truncate hover:text-pink-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-300" href={postUrl(post.id)} title={post.data.title}>{post.data.title}</a>
+    </h2>
+    <p lang="zh-CN" class="blog-summary mb-4 mt-2 line-clamp-2 h-12 font-body text-sm leading-6 text-zinc-300 [overflow-wrap:anywhere] sm:h-14 sm:text-base sm:leading-7 lg:h-16 lg:text-lg lg:leading-8" title={post.data.description}>
+        <span class="block">{post.data.description}</span>
+    </p>
+    <PostTags class="flex-nowrap! whitespace-nowrap" tags={post.data.tags} />
+</article>

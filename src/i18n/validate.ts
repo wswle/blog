@@ -3,6 +3,7 @@ import { sites } from "../config/websites";
 import { sidebar } from "../config/sidebar";
 import { socialLinks } from "../config/social";
 import { navLinks } from "../config/site";
+import { shortcuts } from "../config/shortcuts";
 
 const placeholders = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort().join(" ");
 
@@ -32,6 +33,7 @@ export function validateTranslations(tags: string[]) {
     for (const link of navLinks) {
         if (/^nav\.|\p{Script=Han}/u.test(link.text)) checkKey(link.text);
     }
+    for (const link of shortcuts) checkKey(link.title);
     for (const tag of tags) {
         if (/\p{Script=Han}/u.test(tag) && tagKey(tag) === tag) errors.add(`请补充 tag.* 翻译「${tag}」`);
     }

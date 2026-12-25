@@ -1,0 +1,110 @@
+---
+import PostDate from "../blog/PostDate.astro";
+import { faLocationDot, faUser } from "@fortawesome/free-solid-svg-icons";
+import Label from "../shared/Label.astro";
+import { translatedAttribute } from "../../i18n";
+import { sidebar } from "../../config/sidebar";
+import { postUrl, type Post } from "../../utils/blog";
+import Icon from "../shared/Icon.astro";
+
+interface Props { posts: Post[] }
+const recent = Astro.props.posts.slice(0, sidebar.recentPosts);
+---
+
+<section id="profile-card" class="side-card max-xl:glass-surface grid gap-4" {...translatedAttribute("aria-label", "sidebar.profile")}>
+    <div class="flex items-center gap-3"><Icon icon={faLocationDot} class="w-5" /> <strong>{sidebar.location}</strong></div>
+    <div class="flex items-center gap-3"><Icon icon={faUser} class="w-5" /> <strong>{sidebar.role}</strong></div>
+</section>
+
+<section class="side-card max-xl:glass-surface grid grid-cols-4 [html:lang(en)_&]:grid-cols-2 sm:[html:lang(en)_&]:grid-cols-4 xl:[html:lang(en)_&]:grid-cols-2 xl:[html:lang(en)_&]:gap-y-1 gap-x-1 gap-y-3 text-center text-xs text-zinc-300" {...translatedAttribute("aria-label", "sidebar.interests")}>
+    {sidebar.interests.map(tag => <Label id={tag} />)}
+</section>
+
+{recent.length > 0 && (
+    <section class="side-card max-xl:glass-surface" {...translatedAttribute("aria-label", "sidebar.recent")}>
+        <ol class="ml-2 space-y-5 border-l border-zinc-600 pl-5">
+            {recent.map(({ id, data }) => (
+                <li class="relative">
+                    <span class="timeline-node" aria-hidden="true"></span>
+                    <a href={postUrl(id)} class="group block">
+                        <PostDate class="text-xs text-zinc-400" date={data.pubDate} />
+                        <span lang="zh-CN" class="mt-1 block text-sm leading-5 text-zinc-100 group-hover:text-pink-200">{data.title}</span>
+                    </a>
+                </li>
+            ))}
+        </ol>
+    </section>
+)}
+
+<style>
+    .side-card {
+        border-radius: 22px;
+        padding: 18px 16px;
+        overflow-wrap: anywhere;
+    }
+    @media (min-width: 1280px) {
+        .side-card {
+            border: 1px solid rgb(255 255 255 / 5%);
+            border-radius: 17px;
+            background: #17181e;
+            box-shadow: 0 12px 28px rgb(0 0 0 / 18%);
+        }
+    }
+    .timeline-node {
+        position: absolute;
+        top: 6px;
+        left: -26.5px;
+        width: 12px;
+        height: 12px;
+        border: 4px solid #17181e;
+        border-radius: 50%;
+        background: #a1a1aa;
+        box-shadow: 0 0 0 1px #777983;
+    }
+    li:first-child .timeline-node { background: #f9a8d4; }
+    @media (max-width: 1279.98px) {
+        #profile-card :global(svg) {
+            filter: drop-shadow(0 1px 2px #060911);
+        }
+        .side-card, .side-card :global(time) { color: white; }
+        .side-card ol { border-color: rgb(255 255 255 / 40%); }
+        .timeline-node {
+            border-color: rgb(20 29 44 / 75%);
+            box-shadow: 0 0 0 1px rgb(255 255 255 / 50%);
+        }
+    }
+    @media (min-width: 1280px) and (max-height: 850px) {
+        .side-card + .side-card { padding-block: 8px; }
+        .side-card :global(time) { display: block; }
+        .side-card ol > li + li { margin-top: 8px; }
+        .side-card a span { line-height: 1rem; margin-top: 2px; }
+    }
+    @media (min-width: 1280px) and (max-height: 765px) {
+        .side-card + .side-card { padding-block: 6px; }
+        .side-card ol > li + li { margin-top: 5px; }
+    }
+    @media (min-width: 1280px) and (max-height: 740px) {
+        .side-card a span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    }
+</style>
+
+<script>
+    const sidebar = document.getElementById("sidebar");
+    const profile = document.getElementById("profile-card");
+    const chart = document.getElementById("contribution-chart");
+    if (sidebar && profile && chart) {
+        // 保持资料卡与贡献图底部对齐。sticky 的范围止于内容区，自动避开页脚。
+        const alignSidebar = () => {
+            if (getComputedStyle(sidebar).position !== "sticky") return;
+            const chartBottom = chart.getBoundingClientRect().bottom + window.scrollY;
+            const top = chartBottom - profile.getBoundingClientRect().height;
+            const limit = window.innerHeight - sidebar.offsetHeight - 12;
+            sidebar.style.setProperty("--sidebar-top", Math.min(top, limit) + "px");
+        };
+        const observer = new ResizeObserver(alignSidebar);
+        observer.observe(chart.closest("header")!);
+        observer.observe(sidebar);
+        window.addEventListener("resize", alignSidebar);
+        alignSidebar();
+    }
+</script>

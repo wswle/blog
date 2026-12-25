@@ -1,12 +1,11 @@
 ---
-import LanguageSwitch from "../components/LanguageSwitch.astro";
-import Label from "../components/Label.astro";
-import { translatedAttribute } from "../i18n";
-import Background from "../components/Background.astro";
-import BackToTop from "../components/BackToTop.astro";
-import FooterSection from "../components/FooterSection.astro";
-import PageHead, { type Props as HeadProps } from "../components/PageHead.astro";
-import { navLinks, siteConfig } from "../config/site";
+import MainNavigation from "../components/layout/MainNavigation.astro";
+import Label from "../components/shared/Label.astro";
+import Background from "../components/layout/Background.astro";
+import BackToTop from "../components/shared/BackToTop.astro";
+import FooterSection from "../components/layout/FooterSection.astro";
+import PageHead, { type Props as HeadProps } from "../components/layout/PageHead.astro";
+import { siteConfig } from "../config/site";
 
 interface Props extends HeadProps {
     contentWidth?: "narrow" | "wide";
@@ -30,22 +29,7 @@ const hasSidebar = Astro.slots.has("sidebar");
                 contentWidth === "wide" ? "max-w-[83rem]" : "max-w-[51rem]",
         ]}>
             <header class:list={["relative min-w-0", hasSidebar && "xl:col-start-2"]}>
-                <nav class:list={["flex flex-wrap items-center justify-end gap-1 min-[375px]:gap-2 sm:gap-3", hasSidebar && "mb-4 xl:absolute xl:right-0 xl:top-2 xl:z-10"]} {...translatedAttribute("aria-label", "nav.main")}>
-                    {navLinks.map(link => {
-                        const isExact = Astro.url.pathname === link.href;
-                        const isSection = !isExact && link.href !== "/" && Astro.url.pathname.startsWith(link.href);
-                        return (
-                            <a href={link.href} aria-current={isExact ? "page" : isSection ? "location" : undefined}
-                                class:list={[
-                                    "glass-surface inline-flex min-h-8 items-center rounded-full px-2 text-xs transition-colors hover:border-white/60 min-[375px]:px-2.5 sm:min-h-9 sm:px-3.5 sm:text-sm lg:min-h-10 lg:px-4 lg:text-base",
-                                    (isExact || isSection) ? "border-pink-300/80 text-pink-200" : "text-white",
-                                ]}>
-                                <Label id={link.text} />
-                            </a>
-                        );
-                    })}
-                    <LanguageSwitch />
-                </nav>
+                <MainNavigation hasSidebar={hasSidebar} />
                 <slot name="intro" />
             </header>
             {hasSidebar && (

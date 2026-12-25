@@ -33,6 +33,7 @@ export default {
     "article.copyAddress": "Copy the link from the address bar",
 
     "blog.title": "Blog | {author}",
+    "blog.pageTitle": "Blog · Page {page} | {author}",
     "blog.description": "Posts and notes by {author}.",
     "blog.intro": "Notes on what I’m learning, building and discovering.",
     "blog.viewAll": "View all posts",
@@ -49,6 +50,9 @@ export default {
     "blog.single": "1 post",
     "blog.none": "No posts published yet.",
     "blog.noResults": "No posts found. Try another keyword or tag.",
+    "blog.loading": "Searching all posts…",
+    "blog.failed": "Search is unavailable. Showing the original page.",
+    "blog.retry": "Retry search",
 
     "bookmark.apple": "Browse Apple products, accessories and support.",
     "bookmark.icloud": "Access photos, iCloud Drive files and notes online.",

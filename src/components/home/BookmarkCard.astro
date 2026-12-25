@@ -1,0 +1,35 @@
+---
+import type { sites } from "../../config/websites";
+import { bookmarkSearchIndex } from "../../build/search-index";
+import Label from "../shared/Label.astro";
+
+interface Props { site: typeof sites[number]; iconWidth: number }
+const { site, iconWidth } = Astro.props;
+---
+
+<a
+    href={site.url}
+    target="_blank"
+    rel="noopener noreferrer"
+    data-site-card
+    data-category={site.category}
+    data-search={bookmarkSearchIndex(site)}
+    class="group flex min-w-0 items-start gap-3 rounded-2xl border border-white/15 bg-zinc-950/80 p-3.5 transition hover:-translate-y-0.5 hover:border-pink-300/40 hover:bg-zinc-900/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-300 sm:p-4"
+>
+    <span class={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br/srgb ${site.tone} text-xs font-bold tracking-wide text-white shadow-lg`} aria-hidden="true">
+        <Label id={site.mark} />
+    </span>
+    <span data-site-text class="min-w-0 flex-1">
+        <span class="flex items-center justify-between gap-2">
+            <span class="flex min-w-0 items-center gap-1.5">
+                <span data-site-name class="truncate text-sm font-semibold text-white group-hover:text-pink-200 sm:text-base"><Label id={site.name} /></span>
+                <svg class="inline-block shrink-0 text-[10px] text-zinc-400 transition group-hover:text-pink-200" width={`${iconWidth}em`} height="1em" fill="currentColor" aria-hidden="true" focusable="false">
+                    <use href="#icon-external-link" />
+                </svg>
+            </span>
+            <span data-site-badge class="inline-flex shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[11px] leading-4 text-zinc-300"><Label id={site.category} /></span>
+        </span>
+        <span class="mt-1 line-clamp-2 font-body text-xs leading-5 text-zinc-300 has-[mark]:line-clamp-none sm:text-sm"><Label id={site.description} /></span>
+        <span data-match-detail hidden class="mt-1 block font-body text-xs text-zinc-400 [overflow-wrap:anywhere] [&[hidden]]:hidden"></span>
+    </span>
+</a>

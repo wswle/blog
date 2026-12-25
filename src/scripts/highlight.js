@@ -4,10 +4,10 @@
  * @param {Element} element
  * @param {string} text
  * @param {string} query 已转为小写的关键词
- * @param {string} [lower] 可复用的搜索索引
  */
-export function highlightMatches(element, text, query, lower = text.toLowerCase()) {
+export function highlightMatches(element, text, query) {
     if (!query) return false;
+    const lower = text.toLowerCase();
     let index = lower.indexOf(query);
     if (index < 0) return false;
     const result = document.createDocumentFragment();

@@ -1,0 +1,14 @@
+---
+import Label from "../shared/Label.astro";
+import { translatedAttribute } from "../../i18n";
+import { navLinks, siteConfig } from "../../config/site";
+---
+
+<footer class="glass-surface mt-auto w-full px-4 pb-[5px] text-center text-white">
+    <nav class="flex flex-wrap justify-center gap-x-5" {...translatedAttribute("aria-label", "nav.footer")}>
+        {navLinks.map(link => (
+            <a class="inline-flex min-h-8 items-center text-sm transition-colors hover:text-pink-200" href={link.href}><Label id={link.text} /></a>
+        ))}
+    </nav>
+    <p class="text-sm tracking-wider">© {new Date().getFullYear()} {siteConfig.author} · <Label id="nav.rights" /></p>
+</footer>

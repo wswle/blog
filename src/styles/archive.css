@@ -1,0 +1,42 @@
+#blog-articles mark { text-shadow: none; }
+
+/* 浮动留白放在内层，避免 WebKit 把它当作截断容器的第一项，将摘要挤出可见区域。 */
+.blog-summary > span::before {
+    content: "";
+    float: right;
+    width: clamp(1em, 8%, 2em);
+    height: 2lh;
+    shape-outside: inset(50% 0 0);
+}
+
+/* 跨语言命中时，原标签和译名共用卡片预留的单行。 */
+#blog-articles [data-post-tag] { overflow: hidden; }
+#blog-articles [data-post-tag] > span { display: inline-flex; column-gap: .375rem; }
+#blog-articles [data-post-tag] [data-ui]:has(mark) { display: inline; }
+
+.blog-tags { container-type: inline-size; }
+/* 先为完整标签留出宽度，再把每行剩余的空间分给按钮。 */
+.blog-tags [data-tag-filter] { flex: 1 0 auto; min-width: 12%; max-width: 100%; overflow-wrap: anywhere; }
+.blog-tags [data-tag-filter]:lang(zh) { flex-basis: 0; }
+.blog-tags [data-tag-filter][aria-pressed="true"] {
+    border-color: rgb(255 255 255 / 25%);
+    background-color: rgb(255 255 255 / 20%);
+    color: white;
+}
+
+/* 窄屏末行若只剩一项，将它与上一行的短标签一起排。 */
+@container (width < 24rem) {
+    .blog-tags [data-tag-filter] { min-width: 24%; }
+    .blog-tags:has(> :last-child:nth-child(3n + 1)) > :nth-last-child(-n + 4) { min-width: 22%; }
+}
+@container (24rem <= width < 36rem) {
+    .blog-tags [data-tag-filter] { min-width: 20%; }
+    .blog-tags:has(> :last-child:nth-child(4n + 1)) > :nth-last-child(-n + 5) { min-width: 17%; }
+}
+/* 标签较少时，中屏每行最多五项，宽屏让所有标签排在一行。 */
+@container (36rem <= width < 60rem) {
+    .blog-tags:not(:has(> :nth-child(11))) [data-tag-filter] { min-width: 17%; }
+}
+@container (width >= 60rem) {
+    .blog-tags:not(:has(> :nth-child(11))) [data-tag-filter] { min-width: 0; }
+}

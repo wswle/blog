@@ -32,6 +32,8 @@ jobs:
 
   update:
     needs: generate
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -43,6 +45,7 @@ jobs:
           name: contributions
           path: incoming
       - name: 更新贡献图并保留减少动态效果的设置
+        id: sync
         run: |
           node --input-type=module <<'JS'
           import { readFileSync, writeFileSync } from "node:fs";
@@ -57,3 +60,16 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m '更新 GitHub 贡献图'
           git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+  check-update:
+    needs: update
+    if: needs.update.outputs.changed == 'true' && github.ref == 'refs/heads/main' && vars.CLOUDFLARE_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: 贡献图更新后走同一套检查与发布流程
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref main

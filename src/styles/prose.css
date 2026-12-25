@@ -1,0 +1,15 @@
+/* 仅文章和关于页需要 Markdown 排版。 */
+@reference "./global.css";
+@plugin "@tailwindcss/typography";
+
+/* Astro 可先于全局样式加载此文件，提前声明 Tailwind 的层级顺序。 */
+@layer theme, base, components, utilities;
+@layer components {
+    .prose {
+        @apply prose prose-invert;
+    }
+
+    .about-body {
+        @apply prose-a:text-pink-300 prose-img:rounded-xl;
+    }
+}

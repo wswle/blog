@@ -19,3 +19,6 @@
 
 /rss.xml
   Cache-Control: public, max-age=900
+
+/blog/search.json
+  Cache-Control: public, no-cache

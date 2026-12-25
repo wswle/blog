@@ -1,6 +1,6 @@
 import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
-import tailwind from "@astrojs/tailwind";
+import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
 import siteAssets from "./scripts/site-assets.mjs";
 
@@ -9,18 +9,10 @@ const site = new URL(process.env.PUBLIC_SITE_URL || "https://www.iamwle.top").or
 
 export default defineConfig({
     site,
-    vite: {
-        build: {
-            // 文章页共用同一份样式，即使小于 4 KB 也避免逐篇内联。
-            assetsInlineLimit(filename, content) {
-                if (filename.endsWith(".css") && content.includes(".article-glass")) return false;
-            },
-        },
-    },
+    vite: { plugins: [tailwindcss()] },
     integrations: [
         siteAssets,
         mdx(),
-        tailwind({ applyBaseStyles: false }),
         sitemap({ filter: page => !/^\/(?:404(?:\.html)?|homepage)\/?$/.test(new URL(page).pathname) }),
     ],
 });

@@ -20,6 +20,7 @@ export default {
     "article.copyAddress": "请从地址栏复制链接",
 
     "blog.title": "博客 | {author}",
+    "blog.pageTitle": "博客 · 第 {page} 页 | {author}",
     "blog.description": "{author} 的博客文章与笔记。",
     "blog.intro": "记录学习、折腾和日常发现。",
     "blog.viewAll": "查看全部文章",
@@ -36,6 +37,9 @@ export default {
     "blog.single": "共 1 篇文章",
     "blog.none": "暂无已发布文章。",
     "blog.noResults": "未找到文章。试试其他标题关键词或标签。",
+    "blog.loading": "正在搜索全部文章…",
+    "blog.failed": "暂时无法搜索，已恢复本页文章。",
+    "blog.retry": "重试搜索",
 
     "bookmark.apple": "查看 Apple 产品、配件和技术支持。",
     "bookmark.icloud": "在线查看照片、云盘文件和备忘录。",

@@ -1,6 +1,8 @@
 import { copyFile, mkdir, readFile, readdir, unlink, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, matchesGlob } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseFrontmatter } from "astro/markdown";
+import { postFiles } from "../src/config/blog.ts";
 import subsetFont from "subset-font";
 
 const chinese = "node_modules/@fontsource/zcool-kuaile/files/zcool-kuaile-chinese-simplified-400-normal.woff2";
@@ -16,26 +18,11 @@ function extractTemplateText(astroSource) {
         .replace(/<!--[\s\S]*?-->/g, "");
 }
 
-function extractPublishedPostMeta(markdown) {
-    const frontmatter = markdown.split(/^---\s*$/m)[1] ?? "";
-    if (/^\s*draft\s*:\s*true\b/m.test(frontmatter)) return "";
-    const lines = frontmatter.split(/\r?\n/);
-    const kept = [];
-    let inTags = false;
-    for (const line of lines) {
-        if (/^\s*title\s*:/.test(line)) {
-            kept.push(line);
-            inTags = false;
-        } else if (/^\s*tags\s*:/.test(line)) {
-            kept.push(line);
-            inTags = !line.includes("[");
-        } else if (inTags && /^\s*-\s+/.test(line)) {
-            kept.push(line);
-        } else if (/^\S/.test(line)) {
-            inTags = false;
-        }
-    }
-    return kept.join("\n");
+export function extractPublishedPostMeta(markdown) {
+    const { frontmatter } = parseFrontmatter(markdown, { frontmatter: "preserve" });
+    const { title, tags = [], draft } = frontmatter;
+    if (draft || !title) return "";
+    return [title, ...tags].join("\n");
 }
 
 async function interfaceFont(command) {
@@ -43,16 +30,22 @@ async function interfaceFont(command) {
     // 开发时允许即时修改文案。生产环境只保留实际以手写体渲染的界面和已发布文章元数据字形。
     if (command !== "build") return source;
     const files = (await readdir("src", { recursive: true })).map(file => file.replaceAll("\\", "/"));
+    const postPattern = join(postFiles.base, postFiles.pattern);
     const chunks = ["年月日"];
     await Promise.all(files.map(async file => {
         const path = join("src", file);
+        if (file === "config/blog.ts") return; // 分页参数和旧标签不在界面展示。
         if (file === "i18n/zh-CN.ts") {
             const content = stripJsComments(await readFile(path, "utf8"));
             chunks.push(content.split(/\r?\n/).filter(line => !nonUiFontKeys.test(line)).join("\n"));
         } else if (/^config\/.+\.ts$/.test(file)) {
             chunks.push(stripJsComments(await readFile(path, "utf8")));
-        } else if (/^content\/blog\/.+\.mdx?$/.test(file)) {
-            chunks.push(extractPublishedPostMeta(await readFile(path, "utf8")));
+        } else if (matchesGlob(path, postPattern)) {
+            try {
+                chunks.push(extractPublishedPostMeta(await readFile(path, "utf8")));
+            } catch (cause) {
+                throw new Error(`无法解析 ${path} 的文章元数据`, { cause });
+            }
         } else if (file.endsWith(".astro")) {
             chunks.push(extractTemplateText(await readFile(path, "utf8")));
         }

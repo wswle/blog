@@ -1,0 +1,84 @@
+---
+import BookmarkCard from "./BookmarkCard.astro";
+import Label from "../shared/Label.astro";
+import { clientMessages, searchTerms, translatedAttribute } from "../../i18n";
+import { compactFilters } from "../../i18n/en";
+import { sites } from "../../config/websites";
+import { faMagnifyingGlass, faArrowUpRightFromSquare } from "@fortawesome/free-solid-svg-icons";
+import Icon from "../shared/Icon.astro";
+
+const categories = ["filter.all", ...new Set(sites.map((site) => site.category))] as const;
+const [extWidth, extHeight, , , extPath] = faArrowUpRightFromSquare.icon;
+const messages = clientMessages(["web.single", "web.count"]);
+---
+
+<section id="web-collection" data-messages={messages} class="mt-4 scroll-mt-6" aria-labelledby="web-collection-title">
+    <svg aria-hidden="true" focusable="false" class="pointer-events-none absolute h-0 w-0 overflow-hidden">
+        <symbol id="icon-external-link" viewBox={`0 0 ${extWidth} ${extHeight}`}>
+            {(Array.isArray(extPath) ? extPath : [extPath]).map(d => <path d={d} />)}
+        </symbol>
+    </svg>
+
+    <div class="mb-4 flex flex-col gap-4 rounded-2xl border border-white/10 bg-zinc-950/75 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div>
+            <h3 id="web-collection-title" class="text-lg font-bold text-white sm:text-xl"><Label id="web.title" /></h3>
+            <p class="js-pending mt-1 font-body text-sm text-zinc-300"><Label id="web.hint" /></p>
+        </div>
+        <div class="js-pending relative w-full sm:max-w-xs">
+            <label for="site-search" class="sr-only"><Label id="web.search" /></label>
+            <Icon icon={faMagnifyingGlass} class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-zinc-400" />
+            <input id="site-search" type="search" {...translatedAttribute("placeholder", "web.placeholder")} autocomplete="off" class="min-h-11 w-full rounded-xl border border-white/15 bg-black/40 py-2 pl-9 pr-11 text-sm text-white placeholder:text-zinc-400 focus:border-pink-300/60 focus:outline-hidden focus:ring-2 focus:ring-pink-300/20 [&::-webkit-search-cancel-button]:hidden" />
+            <button id="clear-site-query" type="button" hidden {...translatedAttribute("aria-label", "web.clear")} class="absolute inset-y-0 right-0 w-11 rounded-xl font-body text-xl text-zinc-300 hover:text-pink-200">×</button>
+        </div>
+    </div>
+
+    <div class="js-pending site-filters mb-4 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap" role="group" {...translatedAttribute("aria-label", "web.filter")}>
+        {categories.map((category, index) => (
+            <button
+                type="button"
+                data-site-filter={category}
+                data-original-category={searchTerms(category)[0]}
+                data-category-alias={compactFilters[category]}
+                {...compactFilters[category] && translatedAttribute("title", category)}
+                aria-pressed={index === 0 ? "true" : "false"}
+                class="filter-pill sm:min-w-max"
+            >
+                {compactFilters[category] ? (
+                    <>
+                        <span class="max-sm:[&:lang(en)]:hidden"><Label id={category} /></span>
+                        <span data-ui="en" class="sm:hidden">{compactFilters[category]}</span>
+                    </>
+                ) : <Label id={category} />}
+                {index === 0 && <span class="ml-1 text-xs text-zinc-400">{sites.length}</span>}
+            </button>
+        ))}
+    </div>
+
+    <p id="site-result-count" class="mb-3 inline-block rounded-full bg-zinc-950/75 px-3 py-1.5 text-xs text-zinc-200" aria-live="polite"><Label id="web.count" values={{ count: sites.length }} /></p>
+
+    <div id="site-list" class="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+        {sites.map(site => <BookmarkCard site={site} iconWidth={extWidth / extHeight} />)}
+    </div>
+
+    <p id="site-empty-state" class="hidden rounded-xl border border-dashed border-white/20 bg-zinc-950/75 p-6 text-center text-sm text-zinc-300" role="status">
+        <Label id="web.none" />
+        <button id="clear-sites" type="button" class="ml-2 min-h-10 text-pink-200 underline underline-offset-4"><Label id="filter.clear" /></button>
+    </p>
+</section>
+
+<style is:global>
+    .site-filters { container-type: inline-size; }
+
+    /* 中等宽度每行最多五项，剩余空间由本行按钮均分。手机端使用三列网格。 */
+    .site-filters [data-site-filter] { flex: 1 0 18%; }
+
+    /* 侧栏会改变可用宽度，按分类区本身的宽度决定何时能放下一整行。 */
+    @container (min-width: 45rem) {
+        .site-filters [data-site-filter]:lang(zh) { flex-basis: 0; }
+    }
+    @container (min-width: 62rem) {
+        .site-filters [data-site-filter]:lang(en) { flex-basis: auto; }
+    }
+</style>
+
+<script src="../../scripts/bookmarks.ts"></script>

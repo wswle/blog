@@ -1,0 +1,22 @@
+---
+import { faCircleHalfStroke, faShareNodes } from "@fortawesome/free-solid-svg-icons";
+import Icon from "../shared/Icon.astro";
+import { translatedAttribute } from "../../i18n";
+import Label from "../shared/Label.astro";
+
+const buttonClass = "article-action inline-flex min-h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-white/30 bg-zinc-950/65 px-2.5 text-xs text-white shadow-md [text-shadow:none] transition-colors hover:border-pink-300/80 hover:bg-zinc-950/85 hover:text-pink-200 sm:min-h-9 sm:gap-2 sm:px-3.5 sm:text-sm";
+---
+
+<div id="article-actions" class="js-pending flex shrink-0 flex-col items-stretch gap-1.5 sm:gap-2">
+    <button id="article-theme-toggle" type="button" aria-pressed="false" {...translatedAttribute("title", "article.themeSwitch")}
+        class={buttonClass}>
+        <Icon icon={faCircleHalfStroke} />
+        <span data-theme-label="glass"><Label id="article.themeDark" /></span>
+        <span data-theme-label="dark"><Label id="article.themeGlass" /></span>
+    </button>
+    <button id="share-article" type="button"
+        class={buttonClass}>
+        <Icon icon={faShareNodes} /><Label id="article.share" />
+    </button>
+</div>
+<span id="share-status" class="col-span-full mt-1 min-h-4 text-right text-xs leading-4 text-pink-200 sm:min-h-5 sm:text-sm" role="status"></span>

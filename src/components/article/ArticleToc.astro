@@ -1,0 +1,20 @@
+---
+import type { MarkdownHeading } from "astro";
+import { translatedAttribute } from "../../i18n";
+import Label from "../shared/Label.astro";
+
+interface Props { headings: MarkdownHeading[] }
+const { headings } = Astro.props;
+const outline = headings.filter(({ depth }) => depth === 2 || depth === 3);
+---
+
+{outline.length > 0 && (
+    <details class="article-toc glass-surface mb-7 rounded-2xl px-4 py-3 sm:px-5" open>
+        <summary class="cursor-pointer text-sm leading-7 text-pink-200 sm:text-base sm:leading-6"><Label id="article.contents" /></summary>
+        <nav {...translatedAttribute("aria-label", "article.contents")} class="mt-1.5 flex flex-col font-body text-xs text-white sm:mt-2 sm:text-sm">
+            {outline.map(heading => (
+                <a lang="zh-CN" href={`#${heading.slug}`} class:list={["py-1.5 hover:text-pink-200 sm:py-2", heading.depth === 3 && "pl-4 sm:pl-5"]}>{heading.text}</a>
+            ))}
+        </nav>
+    </details>
+)}

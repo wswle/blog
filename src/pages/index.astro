@@ -1,17 +1,25 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import WebBlogSwitcher from "../layouts/WebBlogSwitcher.astro";
-import Sidebar from "../components/Sidebar.astro";
-import WebsiteGrid from "../components/WebsiteGrid.astro";
-import HeaderSection from "../components/HeaderSection.astro";
+import WebBlogSwitcher from "../components/home/WebBlogSwitcher.astro";
+import Sidebar from "../components/home/Sidebar.astro";
+import WebsiteGrid from "../components/home/WebsiteGrid.astro";
+import HeaderSection from "../components/home/HeaderSection.astro";
+import BlogList from "../components/home/BlogList.astro";
+import WebList from "../components/home/WebList.astro";
+import { getPosts } from "../utils/blog";
 import { pageCards } from "../utils/share";
+
+const posts = await getPosts();
 ---
 
 <Layout share={pageCards.home}>
     <HeaderSection slot="intro" />
-    <Sidebar slot="sidebar" />
+    <Sidebar slot="sidebar" posts={posts} />
     <Fragment slot="content">
         <WebsiteGrid />
-        <WebBlogSwitcher />
+        <WebBlogSwitcher>
+            <WebList slot="web" />
+            <BlogList slot="blog" posts={posts} />
+        </WebBlogSwitcher>
     </Fragment>
 </Layout>

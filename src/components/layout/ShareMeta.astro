@@ -1,0 +1,41 @@
+---
+import { siteConfig } from "../../config/site";
+import { coverSize, type ShareCard } from "../../utils/share";
+import type { Post } from "../../utils/blog";
+import { structuredData } from "../../utils/structured-data";
+import { backgroundVersion } from "../../build/background";
+
+interface Props {
+    card: ShareCard;
+    canonical: URL;
+    article?: Post["data"];
+    structured?: boolean;
+}
+
+const { card, canonical, article, structured } = Astro.props;
+const published = article?.pubDate;
+const updated = article?.updatedDate;
+const preview = new URL(card.image || `/og/${card.cover}.jpg?v=2-${await backgroundVersion()}`, canonical.origin);
+---
+
+<meta property="og:locale" content={siteConfig.ogLocale} data-en-content="en_US" />
+<meta property="og:site_name" content={siteConfig.author} />
+<meta property="og:type" content={published ? "article" : "website"} />
+<meta property="og:title" content={card.title} data-en-content={card.english?.title} />
+<meta property="og:description" content={card.description} data-en-content={card.english?.description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={preview} />
+{!card.image && <>
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(coverSize.width)} />
+    <meta property="og:image:height" content={String(coverSize.height)} />
+</>}
+<meta property="og:image:alt" content={card.title} />
+{published && <meta property="article:published_time" content={published.toISOString()} />}
+{updated && <meta property="article:modified_time" content={updated.toISOString()} />}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={card.title} data-en-content={card.english?.title} />
+<meta name="twitter:description" content={card.description} data-en-content={card.english?.description} />
+<meta name="twitter:image" content={preview} />
+<meta name="twitter:image:alt" content={card.title} />
+{structured && <script type="application/ld+json" is:inline set:html={structuredData(canonical, preview, article)}></script>}

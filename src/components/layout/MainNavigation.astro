@@ -1,0 +1,26 @@
+---
+import { navLinks } from "../../config/site";
+import { translatedAttribute } from "../../i18n";
+import Label from "../shared/Label.astro";
+import LanguageSwitch from "../shared/LanguageSwitch.astro";
+
+interface Props { hasSidebar: boolean }
+const { hasSidebar } = Astro.props;
+---
+
+<nav class:list={["flex flex-wrap items-center justify-end gap-1 min-[375px]:gap-2 sm:gap-3", hasSidebar && "mb-4 xl:absolute xl:right-0 xl:top-2 xl:z-10"]} {...translatedAttribute("aria-label", "nav.main")}>
+    {navLinks.map(link => {
+        const isExact = Astro.url.pathname === link.href;
+        const isSection = !isExact && link.href !== "/" && Astro.url.pathname.startsWith(link.href);
+        return (
+            <a href={link.href} aria-current={isExact ? "page" : isSection ? "location" : undefined}
+                class:list={[
+                    "glass-surface inline-flex min-h-8 items-center rounded-full px-2 text-xs transition-colors hover:border-white/60 min-[375px]:px-2.5 sm:min-h-9 sm:px-3.5 sm:text-sm lg:min-h-10 lg:px-4 lg:text-base",
+                    (isExact || isSection) ? "border-pink-300/80 text-pink-200" : "text-white",
+                ]}>
+                <Label id={link.text} />
+            </a>
+        );
+    })}
+    <LanguageSwitch />
+</nav>

@@ -1,0 +1,34 @@
+---
+import { faArrowUp } from "@fortawesome/free-solid-svg-icons";
+import { translatedAttribute } from "../../i18n";
+import Icon from "./Icon.astro";
+
+interface Props { hasSidebar: boolean }
+const { hasSidebar } = Astro.props;
+---
+
+<!-- 窄屏把按钮留在页脚上方。只有右侧留白足够放下按钮时才吸附到视口。 -->
+<div class:list={[
+    "back-to-top-slot pointer-events-none bottom-5 z-30 my-5 mr-4 h-[3.375rem] w-11 shrink-0 self-end sm:mr-6",
+    hasSidebar ? "xl:sticky" : "md:sticky md:max-2xl:mr-4",
+]}>
+    <a href="#page-top" id="back-to-top" {...translatedAttribute("aria-label", "nav.top")} {...translatedAttribute("title", "nav.top")} hidden
+        class="pointer-events-auto grid h-full w-full place-items-center rounded-full border border-white/20 bg-zinc-900/95 text-white shadow-lg transition-colors hover:text-pink-300 [&[hidden]]:hidden">
+        <Icon icon={faArrowUp} />
+    </a>
+</div>
+
+<script>
+    const backToTop = document.querySelector<HTMLAnchorElement>("#back-to-top");
+    if (backToTop) {
+        const update = () => { backToTop.hidden = window.scrollY < window.innerHeight * 0.7; };
+        window.addEventListener("scroll", update, { passive: true });
+        window.addEventListener("resize", update);
+        backToTop.addEventListener("click", event => {
+            event.preventDefault();
+            document.getElementById("page-top")?.focus({ preventScroll: true });
+            window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+        });
+        update();
+    }
+</script>

@@ -1,0 +1,47 @@
+---
+import type { ArchivePage } from "../../build/archive";
+import { buildArchiveScript } from "../../build/archive-script";
+import { archiveUrl } from "../../config/blog";
+import Layout from "../../layouts/Layout.astro";
+import Label from "../shared/Label.astro";
+import ArchiveCard from "./ArchiveCard.astro";
+import ArchiveFilters from "./ArchiveFilters.astro";
+import PostTags from "./PostTags.astro";
+import { translatedAttribute } from "../../i18n";
+import { pageCards } from "../../utils/share";
+import "../../styles/archive.css";
+
+type Props = ArchivePage;
+const { posts, total, tags, page, pages } = Astro.props;
+const archiveScript = total ? await buildArchiveScript() : "";
+const pageClass = "inline-flex items-center min-h-9 rounded-xl border border-white/20 px-2.5 hover:border-pink-200 aria-disabled:opacity-40 sm:min-h-10 sm:px-3 lg:min-h-11 lg:px-4";
+---
+
+<Layout titleKey={page > 1 ? "blog.pageTitle" : "blog.title"} titleValues={{ page }}
+    descriptionKey="blog.description" share={pageCards.blog} contentWidth="wide">
+    <Fragment slot="content">
+        <section class="w-full rounded-[28px] border border-white/10 bg-zinc-950/80 p-5 shadow-xl sm:p-8 md:px-10 md:py-10" aria-labelledby="blog-title">
+            <a href="/" class="text-xs text-zinc-300 hover:text-white sm:text-sm">← <Label id="nav.back" /></a>
+            <h1 id="blog-title" class="mt-4 text-2xl font-bold text-white sm:mt-6 sm:text-3xl lg:text-4xl"><Label id="nav.blog" /></h1>
+            <p class="mt-2 text-sm leading-6 text-zinc-300 sm:mt-3 sm:text-base sm:leading-7 lg:text-lg"><Label id="blog.intro" /></p>
+            {posts.length > 0 && <ArchiveFilters tags={tags} total={total} page={page} />}
+
+            <div id="blog-articles" class="mt-5 space-y-4">
+                <!-- 旧书签和带筛选条件的链接先等待恢复，普通访问直接显示静态卡片。 -->
+                <script is:inline hidden>
+                    if (/[?&](?:q|tag|page)=/.test(location.search)) document.getElementById("blog-articles").hidden = true;
+                </script>
+                {posts.map(post => <ArchiveCard post={post} />)}
+            </div>
+            {!total && <p class="rounded-xl border border-dashed border-white/20 p-8 text-center text-sm text-zinc-300 sm:text-base"><Label id="blog.none" /></p>}
+            <p id="blog-no-results" hidden class="rounded-2xl border border-dashed border-white/20 p-8 text-center text-sm text-zinc-300 sm:text-base" role="status"><Label id="blog.noResults" /></p>
+            <nav id="blog-pages" hidden={pages <= 1} {...translatedAttribute("aria-label", "blog.pages")} class="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm [&[hidden]]:hidden">
+                <a id="blog-prev" rel="prev" class={pageClass} href={page > 1 ? archiveUrl(page - 1) : undefined} aria-disabled={page === 1 ? "true" : undefined}><Label id="blog.prev" /></a>
+                <span id="blog-page-number" aria-live="polite"><Label id="blog.page" values={{ page, pages }} /></span>
+                <a id="blog-next" rel="next" class={pageClass} href={page < pages ? archiveUrl(page + 1) : undefined} aria-disabled={page === pages ? "true" : undefined}><Label id="blog.next" /></a>
+            </nav>
+            <template id="archive-tags"><PostTags class="flex-nowrap! whitespace-nowrap" tags={tags} /></template>
+            {total > 0 && <script is:inline set:html={archiveScript}></script>}
+        </section>
+    </Fragment>
+</Layout>

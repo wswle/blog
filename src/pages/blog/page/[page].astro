@@ -1,0 +1,13 @@
+---
+import { archivePages, type ArchivePage } from "../../../build/archive";
+import Archive from "../../../components/blog/Archive.astro";
+
+type Props = ArchivePage;
+export async function getStaticPaths() {
+    return (await archivePages()).slice(1).map(props => ({
+        params: { page: String(props.page) }, props,
+    }));
+}
+---
+
+<Archive {...Astro.props} />
